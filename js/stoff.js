@@ -105,7 +105,7 @@ export function machStoff(o) {
             faden = st.r * uStick.x; perle = st.g * uStick.x; relief = st.b * uStick.x;
             float tief = P2.y;                        // star fabric: colour sinks towards night, a thin cloud inside
             vec3 nebel = texture2D(tRausch, vFlach * .55).rgb; farbe = mix(farbe, farbe * (.20 + .95 * pow(nebel.g, 1.6)) + farbe.bgr * .10 * nebel.b, tief);
-            farbe = mix(farbe, pow(farbe, vec3(1.35)) * .46, P2.z);              // velvet: deep middle
+            farbe = mix(farbe, pow(farbe, vec3(1.10)) * .64, P2.z);              // velvet: deep middle
             farbe = mix(farbe, sqrt(farbe) * .55 + .42, P1.w * .55 * (1. - tief));       // mother of pearl: milky
             float web = texture2D(tRausch, vFlach * 7.).a; farbe *= 1. + (web - .5) * .09 * P2.w;
             diffuseColor.rgb = mix(farbe, uFaden, clamp(faden * .92 + perle, 0., 1.));`)

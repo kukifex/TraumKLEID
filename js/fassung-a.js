@@ -96,10 +96,10 @@ export async function machFassungA(o) {
         const mat = n === 'oben' ? stoffe.rock : n === 'unten' ? stoffe.unterrock : tuell[n], u = mat.userData.u || mat.uniforms; u.tPos.value = t; u.gitter.value.set(nu, nv, zu); u.uFlach.value.set(r0, L, weite, 0); if (u.uFlach2) { u.uFlach2.value.x = L; }
         const x = new THREE.Mesh(g, mat); x.frustumCulled = false; if (n === 'oben' || n === 'unten') { x.castShadow = x.receiveShadow = true; x.customDepthMaterial = schattenStoff(u); } else { x.renderOrder = n === 'umhang' ? 10 : 12; } szene.add(x); tuch[n] = { t, x, d }; };
     const tuell = { armR: machTuell({ dicht: .10, saum: .15, muster: 7, gemein }), armL: machTuell({ dicht: .10, saum: .15, muster: 7, gemein }), umhang: machTuell({ dicht: .085, saum: .26, muster: 9, gemein }) };
-    let phi = o.phi === undefined ? .34 : o.phi, om = 0; await new Promise(fertig => { arb.onmessage = e => { const m = e.data; if (m.info) { info = m.info; for (const n in m.p) { neu(n, m.p[n]); } simPhi = m.phi; fertig(); return; } const alt = {}; for (const n in m.p) { alt[n] = tuch[n].d; tuch[n].d = tuch[n].t.image.data = m.p[n]; tuch[n].t.needsUpdate = true; } puffer = alt; simPhi = m.phi; simMs = m.ms; unterwegs = false; };
+    let phi = o.phi === undefined ? .82 : o.phi, om = 0; await new Promise(fertig => { arb.onmessage = e => { const m = e.data; if (m.info) { info = m.info; for (const n in m.p) { neu(n, m.p[n]); } simPhi = m.phi; fertig(); return; } const alt = {}; for (const n in m.p) { alt[n] = tuch[n].d; tuch[n].d = tuch[n].t.image.data = m.p[n]; tuch[n].t.needsUpdate = true; } puffer = alt; simPhi = m.phi; simMs = m.ms; unterwegs = false; };
         let rh = null; if (ruhe && !q.get('backen')) { const k = new DataView(ruhe), n = k.getUint32(0, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(ruhe, 4, n))); rh = {}; for (const a in kopf) { rh[a] = ruhe.slice(4 + n + kopf[a][0], 4 + n + kopf[a][0] + kopf[a][1]); } }
         arb.postMessage({ start: true, ruhe: rh, phi: rh ? 0 : 0, vor: +(q.get('vor') || (rh ? 0 : 200)) }); });
-    phi = 0; let phiZiel = o.phi === undefined ? .34 : o.phi;
+    phi = 0; let phiZiel = o.phi === undefined ? .82 : o.phi;
     o.schritt && o.schritt(.9);
 
     // ---------- threads of moonlight
