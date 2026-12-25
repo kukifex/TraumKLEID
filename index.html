@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>TraumKLEID – Stilprobe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TraumKLEID">
+    <meta name="theme-color" content="#141238">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Kleider wie aus dem Märchen. Stilprobe: die Mondweberin.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div id="buehne"></div>
+
+    <section id="start">
+        <div class="himmel" aria-hidden="true"></div>
+        <header>
+            <h1>Traum<span>KLEID</span></h1>
+            <p>Die Mondweberin</p>
+        </header>
+        <div class="karten">
+            <button type="button" class="karte" data-f="a"><img src="img/karte-a.webp" alt="" width="480" height="640"><span><b>Mondlicht</b>Stoff, der wirklich fällt und schwingt</span></button>
+            <button type="button" class="karte" data-f="b"><img src="img/karte-b.webp" alt="" width="480" height="640"><span><b>Blattgold</b>gemalt wie in einem alten Märchenbuch</span></button>
+        </div>
+        <p class="leise">Am schönsten mit Ton</p>
+    </section>
+
+    <div id="laden" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46"/><circle id="lauf" cx="60" cy="60" r="46" pathLength="100"/><path d="M72 34a28 28 0 1 0 14 40a22 22 0 1 1-14-40z"/></svg><p>Der Mond geht auf …</p></div>
+
+    <nav id="oben" class="blende" hidden>
+        <button type="button" id="k-heim" aria-label="Zur Auswahl"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+        <span class="luecke"></span>
+        <button type="button" id="k-zurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M8.5 5L4 9.5L8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11H9"/></svg></button>
+        <button type="button" id="k-vor" aria-label="Wieder vor"><svg viewBox="0 0 24 24"><path d="M15.5 5L20 9.5L15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h5"/></svg></button>
+        <button type="button" id="k-nah" aria-label="Nah heran"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
+        <button type="button" id="k-foto" aria-label="Bild speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5L16.5 11M5 19.5h14"/></svg></button>
+        <button type="button" id="k-mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></svg></button>
+    </nav>
+
+    <aside id="werk" class="blende" hidden>
+        <div class="teile" role="tablist" aria-label="Teil des Kleides"></div>
+        <div class="kreis"><canvas id="rad" width="440" height="440" aria-label="Farbkreis"></canvas><i id="punkt"></i></div>
+        <div class="regler">
+            <div class="toepfe"><button type="button" id="t1" aria-label="Farbe oben"><i></i>oben</button><button type="button" id="t2" aria-label="Farbe am Saum"><i></i>Saum</button></div>
+            <label class="hell"><span>Helligkeit</span><input type="range" id="hell" min="8" max="100" value="80"></label>
+        </div>
+        <div class="stoffe" role="radiogroup" aria-label="Stoff"></div>
+        <div class="paletten" aria-label="Fertige Paletten"></div>
+    </aside>
+
+    <button type="button" id="auftritt" class="blende" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5a8.5 8.5 0 1 0 3.3 11.8A6.8 6.8 0 1 1 16.5 4.5z"/></svg>Auftritt</button>
+
+    <dialog id="mehr">
+        <h2>Einstellungen</h2>
+        <label><input type="checkbox" id="e-ton"> Klang</label>
+        <label><input type="checkbox" id="e-musik"> Musik im Hintergrund</label>
+        <label><input type="checkbox" id="e-neig"> Licht folgt dem Neigen des Tablets</label>
+        <label>Bildqualität <select id="e-guete"><option value="auto">Automatisch</option><option value="hoch">Hoch</option><option value="spar">Sparsam</option></select></label>
+        <p class="leise" id="e-version"></p>
+        <div class="knoepfe"><button type="button" id="e-neu">Kleid zurücksetzen</button><button type="button" id="e-zu" class="haupt">Fertig</button></div>
+    </dialog>
+    <div id="rate" hidden></div>
+
+    <script src="js/kern.js"></script>
+    <script src="js/frisch.js"></script>
+    <script type="module" src="js/start.js"></script>
+</body>
+</html>

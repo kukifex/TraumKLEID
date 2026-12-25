@@ -1,0 +1,65 @@
+/* TraumKLEID - calm night, thin gold lines, everything can fade away */
+:root { --nacht: #141238; --glas: rgba(24, 20, 62, .58); --rand: rgba(236, 214, 170, .34); --gold: #f0d7a2; --text: #f3eefc; --schoen: Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Constantia, Georgia, serif; --ruhig: Optima, Candara, 'Segoe UI', system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--nacht); color: var(--text); font: 16px/1.4 var(--ruhig); touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#buehne, #buehne canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.leise { opacity: .66; font-size: 14px; }
+
+#start { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.6vh, 28px); padding: max(20px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); text-align: center; transition: opacity .9s; }
+#start.weg { opacity: 0; pointer-events: none; }
+.himmel { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60vmax 40vmax at 50% 108%, #a4648f 0, rgba(120, 72, 140, .5) 45%, transparent 100%), radial-gradient(40vmax 40vmax at 50% -6%, #4d4aa6 0, transparent 100%), linear-gradient(#0d0e30, #2a2466 62%, #4a3880); }
+h1 { margin: 0; font: 400 clamp(40px, 8.4vmin, 82px)/1 var(--schoen); letter-spacing: .03em; }
+h1 span { color: var(--gold); letter-spacing: .10em; font-size: .86em; }
+header p { margin: .5em 0 0; font: italic 400 clamp(18px, 3vmin, 27px)/1.2 var(--schoen); opacity: .9; }
+.karten { display: flex; gap: clamp(14px, 3vw, 40px); justify-content: center; min-height: 0; }
+.karte { position: relative; padding: 0; border-radius: 200px 200px 14px 14px; overflow: hidden; height: min(58vh, 56vw * 1.333, 640px); aspect-ratio: 3 / 4; border: 1px solid var(--rand); box-shadow: 0 0 0 5px rgba(20, 18, 56, .6), 0 0 0 6px var(--rand), 0 18px 60px rgba(5, 4, 30, .55); transition: transform .5s, box-shadow .5s; }
+.karte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.karte span { position: absolute; inset: auto 0 0; padding: 46px 12px 16px; font-size: clamp(12px, 1.9vmin, 15px); line-height: 1.3; background: linear-gradient(transparent, rgba(16, 13, 48, .90) 58%); }
+.karte b { display: block; font: 400 clamp(20px, 3.4vmin, 30px)/1.2 var(--schoen); color: var(--gold); }
+@media (hover: hover) { .karte:hover { transform: translateY(-6px); } }
+.karte:active { transform: scale(.985); }
+
+#laden { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--nacht); font: italic 400 20px var(--schoen); transition: opacity 1.2s; }
+#laden.weg { opacity: 0; pointer-events: none; }
+#laden svg { width: 120px; } #laden circle { fill: none; stroke: rgba(240, 215, 162, .2); stroke-width: 1.5; } #lauf { stroke: var(--gold); stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .5s; } #laden path { fill: var(--gold); }
+
+.blende { transition: opacity .7s, transform .7s; } .blende.weg { opacity: 0; pointer-events: none; }
+#oben { position: fixed; z-index: 4; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); top: max(14px, calc(env(safe-area-inset-top) + 4px)); display: flex; gap: 6px; pointer-events: none; }
+#oben button { pointer-events: auto; width: 46px; height: 46px; border-radius: 50%; background: var(--glas); border: 1px solid var(--rand); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 11px; }
+#oben button:disabled { opacity: .35; } .luecke { flex: 1; }
+#oben svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+#werk { position: fixed; z-index: 4; right: max(12px, env(safe-area-inset-right)); top: 50%; transform: translateY(-46%); width: 252px; padding: 14px; border-radius: 26px; background: var(--glas); border: 1px solid var(--rand); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: grid; gap: 11px; }
+#werk.weg { transform: translate(24px, -46%); }
+.teile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.teile button { min-height: 44px; padding: 4px 2px; border-radius: 14px; font-size: 13px; line-height: 1.15; border: 1px solid transparent; opacity: .82; }
+.teile button[aria-selected=true] { border-color: var(--gold); color: var(--gold); opacity: 1; background: rgba(240, 215, 162, .10); }
+.kreis { position: relative; width: 190px; margin: auto; aspect-ratio: 1; touch-action: none; } .kreis canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+#punkt { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 8px rgba(0, 0, 0, .5); pointer-events: none; }
+.regler { display: grid; gap: 8px; } .toepfe { display: flex; gap: 6px; } .toepfe button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; border-radius: 22px; border: 1px solid transparent; } .toepfe i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); } .toepfe button.an { border-color: var(--gold); }
+.hell { display: grid; } .hell span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; } input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #07061a, var(--voll, #b9a8ff)); border: 1px solid rgba(255, 255, 255, .25); } input[type=range]::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #07061a, var(--voll, #b9a8ff)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: #fff; box-shadow: 0 1px 8px rgba(0, 0, 0, .5); } input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; }
+.stoffe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .stoffe button { padding: 0; font-size: 11.5px; line-height: 1.1; display: grid; justify-items: center; gap: 4px; min-height: 66px; } .stoffe img { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); display: block; } .stoffe button[aria-checked=true] { color: var(--gold); } .stoffe button[aria-checked=true] img { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240, 215, 162, .35); }
+.stoffe.aus { opacity: .28; pointer-events: none; }
+.paletten { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .paletten button { padding: 0; min-height: 44px; font-size: 10.5px; line-height: 1.1; display: grid; gap: 4px; justify-items: center; align-content: center; } .paletten i { width: 46px; height: 18px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .35); }
+
+#auftritt { position: fixed; z-index: 4; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 50px; padding: 0 26px 0 20px; border-radius: 25px; display: flex; align-items: center; gap: 10px; font: 400 21px var(--schoen); letter-spacing: .02em; color: #2a1c48; background: linear-gradient(100deg, #f8e6bd, #e6c17e 45%, #fbedca 60%, #dcb46c); box-shadow: 0 6px 30px rgba(8, 6, 40, .5); } #auftritt svg { width: 22px; fill: currentColor; }
+
+dialog { border: 1px solid var(--rand); border-radius: 24px; background: #1d1950; color: inherit; padding: 22px 24px; width: min(92vw, 400px); } dialog::backdrop { background: rgba(8, 7, 32, .6); } dialog h2 { margin: 0 0 8px; font: 400 27px var(--schoen); color: var(--gold); } dialog label { display: flex; align-items: center; gap: 12px; min-height: 48px; } dialog input { width: 24px; height: 24px; accent-color: var(--gold); } dialog select { margin-left: auto; min-height: 44px; padding: 0 10px; border-radius: 12px; background: #2b2570; border: 1px solid var(--rand); }
+.knoepfe { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; } .knoepfe button { min-height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--rand); } .knoepfe .haupt { background: var(--gold); color: #241a48; }
+#rate { position: fixed; z-index: 9; left: 8px; bottom: 8px; padding: 4px 8px; font: 12px ui-monospace, monospace; background: rgba(0, 0, 0, .6); border-radius: 6px; white-space: pre; pointer-events: none; }
+
+@media (orientation: portrait) {
+    .karten { flex-wrap: nowrap; } .karte { height: auto; width: min(43vw, 380px); }
+    #werk { right: 0; left: 0; top: auto; bottom: 0; width: auto; transform: none; border-radius: 26px 26px 0 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); grid-template-columns: 172px 1fr; align-items: center; gap: 8px 16px; } #werk.weg { transform: translateY(40px); }
+    .teile { grid-column: 1 / -1; grid-template-columns: repeat(6, 1fr); } .teile button { font-size: 12.5px; } .kreis { width: 172px; grid-row: 2 / span 3; }
+    #auftritt { bottom: calc(330px + env(safe-area-inset-bottom)); } #auftritt.allein { bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+@media (orientation: portrait) and (max-width: 480px) { #werk { grid-template-columns: 138px 1fr; padding-left: 12px; padding-right: 12px; } .kreis { width: 138px; } .teile { grid-template-columns: repeat(3, 1fr); } .teile button { min-height: 44px; } .stoffe img { width: 40px; height: 40px; } .stoffe button { font-size: 10px; } #oben button { width: 44px; height: 44px; } .karte span { font-size: 12px; padding-top: 30px; } #auftritt { bottom: calc(378px + env(safe-area-inset-bottom)); } }
+@media (orientation: landscape) and (max-height: 640px) { #werk { top: 66px; transform: none; bottom: 8px; width: 330px; overflow: auto; touch-action: pan-y; grid-template-columns: 130px 1fr; gap: 6px 12px; padding: 10px; } #werk.weg { transform: translateX(24px); } .teile, .stoffe, .paletten { grid-column: 1 / -1; } .kreis { width: 130px; } .teile { grid-template-columns: repeat(3, 1fr); } h1 { font-size: 34px; } .karte { height: 56vh; } }
+@media (prefers-reduced-motion: reduce) { .blende, .karte, #start, #laden { transition-duration: .01s; } }
