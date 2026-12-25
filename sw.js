@@ -1,8 +1,8 @@
 /* TraumKLEID - sw.js: offline. Program files are stored at installation, a new version replaces them. Pictures, models and libraries (GROSS)
    have a checksum: they come after the start and stay until exactly that file changes.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '0.1.1';
-var STAND = '865d370526';
+var VERSION = '0.1.2';
+var STAND = '867b589fc6';
 var KERN = 'traumkleid-' + VERSION + '-' + STAND;
 var LAGER = 'traumkleid-gross';
 var GROSS = {
@@ -70,18 +70,21 @@ self.addEventListener('install', function (ev) {
 });
 // after the start: fetch the big files that are missing, drop those that no longer belong to this version
 function adresse(n) { return new URL(n + '?h=' + GROSS[n], self.registration.scope).href; }
-self.addEventListener('message', function (ev) { if (ev.data === 'nachladen') { ev.waitUntil(grosseHolen()); } });
-function grosseHolen() {
+// The page asks for one missing file at a time (js/start.js) and stops as soon as a new version is announced: the browser puts a new
+// worker off while the old one is busy, and all big files in one go would keep it busy for a long time.
+self.addEventListener('message', function (ev) {
+    if (ev.data === 'nachladen') { ev.waitUntil(aufraeumen()); }
+    if (ev.data === 'eine') { ev.waitUntil(eineHolen().catch(function () { return -1; }).then(function (rest) { if (ev.ports[0]) { ev.ports[0].postMessage(rest); } })); }
+});
+function aufraeumen() {
     var soll = Object.keys(GROSS).map(adresse);
-    return caches.open(LAGER).then(function (c) {
-        return c.keys().then(function (da) {
-            var hat = da.map(function (r) { return r.url; });
-            return Promise.all(da.filter(function (r) { return soll.indexOf(r.url) < 0; }).map(function (r) { return c.delete(r); })).then(function () {
-                // one after the other, so that the picture on the screen does not wait; a newer version waits for this event, so make way for it
-                return soll.filter(function (u) { return hat.indexOf(u) < 0; }).reduce(function (p, u) { return p.then(function () { if (self.registration.installing || self.registration.waiting) { return null; } return c.match(u).then(function (t) { return t || c.add(u); }); }).catch(function () { /* comes with its first use */ }); }, Promise.resolve());
-            });
-        });
-    }).catch(function () { /* works without */ });
+    return caches.open(LAGER).then(function (c) { return c.keys().then(function (da) { return Promise.all(da.filter(function (r) { return soll.indexOf(r.url) < 0; }).map(function (r) { return c.delete(r); })); }); }).catch(function () { /* next time */ });
+}
+function eineHolen() {      // -> number of files still missing
+    return caches.open(LAGER).then(function (c) { return c.keys().then(function (da) {
+        var hat = da.map(function (r) { return r.url; }), fehlt = Object.keys(GROSS).map(adresse).filter(function (u) { return hat.indexOf(u) < 0; });
+        return fehlt.length ? c.add(fehlt[0]).then(function () { return fehlt.length - 1; }) : 0;
+    }); });
 }
 self.addEventListener('activate', function (ev) {
     var gabAlte = false;

@@ -104,4 +104,10 @@ document.querySelectorAll('.karte').forEach(k => { k.onclick = () => oeffne(k.da
 document.addEventListener('visibilitychange', () => { klang.pause(document.hidden); letzte = performance.now(); });
 if (F.get('demo')) { oeffne(F.get('demo')); }
 FRISCH.start({ version: TK.VERSION, ruhig: () => !laeuft && $('#laden').hidden, zeigen: () => !laeuft });
+// for playing without internet: the big files one by one, with pauses, and not while a new version is on its way
+function holeEine() {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw || !['aktuell', 'offline'].includes(FRISCH.zustand) || !$('#laden').hidden) { return void setTimeout(holeEine, 3000); }
+    const k = new MessageChannel(); k.port1.onmessage = e => { if (e.data !== 0) { setTimeout(holeEine, e.data < 0 ? 30000 : 900); } }; sw.postMessage('eine', [k.port2]);
+}
+if (location.protocol === 'https:') { setTimeout(holeEine, 5000); }
 TK.pruef = { get A() { return A; }, get stand() { return stand; }, klang, get stufe() { return stufe; }, get platz() { return platz; } };
