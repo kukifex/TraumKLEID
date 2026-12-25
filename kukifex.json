@@ -1,0 +1,10 @@
+{
+    "titel": "TraumKLEID",
+    "text": "Kleider wie aus dem Märchen",
+    "bild": "img/app-512.png",
+    "farbe": "#a066c8",
+    "status": "preview",
+    "ab": 18,
+    "reihenfolge": 11,
+    "version": "js/kern.js"
+}

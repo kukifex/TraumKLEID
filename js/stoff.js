@@ -2,12 +2,16 @@
    from the finger, embroidery, glitter in the depth and the shadow inside the folds. */
 import * as THREE from '../lib/three.module.js';
 
-/* one fabric = eight numbers: roughness, metalness, sheen, iridescence | anisotropy, star depth, velvet, weave */
+/* one fabric = 16 numbers: a roughness, metalness, sheen, iridescence | b anisotropy, star depth, velvet, weave
+   | c sheer, lace, crystals, flowing light | d brocade, two-tone, pleats, scales (1 = shell, 2 = leaf, 3 = petal) */
+const S = (name, a, b, c = [0, 0, 0, 0], d = [0, 0, 0, 0]) => ({ name, a, b, c, d });
 export const STOFFE = {
-    seide:  { name: 'Seide', a: [.27, .46, .12, .0], b: [.70, 0, 0, .25] },
-    samt:   { name: 'Samt', a: [.92, 0, 1, 0], b: [0, 0, 1, .2] },
-    perle:  { name: 'Perlmutt', a: [.24, .42, .12, 1], b: [.15, 0, 0, .1] },
-    sterne: { name: 'Sternenstoff', a: [.34, .28, .22, .22], b: [.25, 1, 0, .1] }
+    seide: S('Seide', [.30, .40, .15, 0], [.62, 0, 0, .25]), satin: S('Satin', [.21, .40, .05, 0], [.85, 0, 0, .05]), samt: S('Samt', [.92, 0, 1, 0], [0, 0, 1, .2]),
+    tuell: S('Tüll', [.62, 0, .3, 0], [0, 0, 0, 0], [.62, 0, .12, 0]), spitze: S('Spitze', [.70, 0, .4, 0], [0, 0, 0, .2], [0, 1, 0, 0]), brokat: S('Brokat', [.42, .25, .2, 0], [.2, 0, 0, .7], [0, 0, 0, 0], [1, 0, 0, 0]),
+    perle: S('Perlmutt', [.24, .42, .12, 1], [.15, 0, 0, .1]), sterne: S('Sternenstoff', [.34, .28, .22, .22], [.25, 1, 0, .1]), chiffon: S('Chiffon', [.60, 0, .5, 0], [.1, 0, 0, .1], [.40, 0, 0, 0]),
+    organza: S('Organza', [.20, .25, .1, .45], [.4, 0, 0, .1], [.52, 0, .05, 0]), kristall: S('Glasperlen', [.30, .30, .1, .25], [0, 0, 0, .1], [0, 0, 1, 0]), lame: S('Goldlamé', [.26, 1, 0, 0], [.55, 0, 0, .5]),
+    taft: S('Taft', [.34, .35, .1, 0], [.35, 0, 0, .5], [0, 0, 0, 0], [0, 1, 0, 0]), plissee: S('Plissee', [.62, .02, .35, 0], [.1, 0, 0, .5], [0, 0, 0, 0], [0, 0, 1, 0]), nordlicht: S('Nordlicht', [.34, .20, .2, .4], [.3, 0, 0, .1], [0, 0, .08, 1]),
+    schuppen: S('Schuppen', [.24, .50, 0, .75], [.1, 0, 0, 0], [0, 0, .08, 0], [0, 0, 0, 1]), blaetter: S('Blätter', [.40, .35, .15, 0], [.1, 0, 0, .1], [0, 0, .05, 0], [0, 0, 0, 2]), blueten: S('Blütentüll', [.60, 0, .5, 0], [0, 0, 0, .1], [.25, 0, .05, 0], [0, 0, 0, 3])
 };
 
 export const GLSL_TUCH = `
@@ -24,12 +28,8 @@ void tuchPunkt(vec2 u, out vec3 P, out vec3 dU, out vec3 dV, out vec3 kr) {
     kr = k1 / max(1e-5, dot(dU, dU));      // bend across the folds, 1/m
 }`;
 
-export const GLSL_WIEGE = `
-uniform vec4 uWiege; uniform vec2 uDreh;
-vec3 wiege(vec3 p) { float h = max(0., p.y - 1.10); return p + vec3(uWiege.x * h, -.5 * uWiege.x * uWiege.x * h, uWiege.y * h) + vec3(0., uWiege.z * smoothstep(1.12, 1.40, p.y), uWiege.w * smoothstep(1.15, 1.32, p.y) * smoothstep(1.52, 1.38, p.y) * step(0., p.z)); }`;
-
 const GLSL_STOFF = `
-uniform vec3 cA1, cA2, cB1, cB2; uniform vec4 pA, pA2, pB, pB2; uniform vec4 uFluss; uniform float uZeit, uArt, uFertig; uniform sampler2D tStick, tRausch; uniform vec3 uFaden; uniform vec4 uStick;
+uniform vec3 cA1, cA2, cB1, cB2; uniform vec4 pA, pA2, pB, pB2, qA, qA2, qB, qB2, uMu; uniform vec3 cMu; uniform vec2 uMuD; uniform sampler2D tMuster; uniform vec4 uFluss; uniform float uZeit, uArt, uFertig; uniform sampler2D tStick, tRausch; uniform vec3 uFaden; uniform vec4 uStick;
 varying vec3 vLeib; varying vec2 vUvT, vFlach; varying vec4 vFalte;
 float zuf(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 // points of light in a grid; every one has its own direction in which it flashes
@@ -41,26 +41,31 @@ float funken(vec2 p, float n, float s, vec3 h, float schaerfe, out float kern) {
     vec3 t = normalize(vec3(a - .5, b - .5, .55)); float z = pow(max(0., dot(t, h)), schaerfe); return kern * (z + .05);
 }
 vec4 stick(vec2 u) { return texture2D(tStick, u); }
+float faserN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(zuf(i), zuf(i + vec2(1., 0.)), f.x), mix(zuf(i + vec2(0., 1.)), zuf(i + 1.), f.x), f.y); }
+// overlapping rows: x = height, y = random of the piece, z = distance to its edge
+vec3 schuppe(vec2 p, float art) { vec3 best = vec3(0., 0., 1.); for (int r = 1; r >= 0; r--) { vec2 q = p; float z = floor(q.y) + float(r), v = mod(z, 2.) * .5, sp = floor(q.x + v); vec2 c = vec2(sp - v + .5, z), d = q - c; d.y = -d.y; float zu = zuf(vec2(sp, z)); float l;
+    if (art < 1.5) { l = length(vec2(d.x * 1.9, max(0., d.y + .55) * .92)) ; l = d.y > 1.0 ? 2. : l; l /= 1.06; } else if (art < 2.5) { d.x += (zu - .5) * .16; float t = clamp((d.y + .5) / 1.7, 0., 1.), w = .56 * pow(max(0., sin(3.1416 * pow(t, .75))), .8) + .02; l = abs(d.x) / w; if (t <= 0. || t >= 1.) { l = 2.; } } else { float t = clamp((d.y + .5) / 1.55, 0., 1.), w = .60 * sqrt(max(0., t * (1.25 - t))) * (1. - .15 * smoothstep(.12, 0., abs(d.x)) * step(.8, t)); l = abs(d.x) / max(w, .001); if (t <= 0. || t >= 1.) { l = 2.; } }
+    if (l < 1.) { best = vec3(1. - l * l * .75, zu, 1. - l); } } return best; }
 `;
 
 /* art: 0 skirt outside, 1 under skirt, 2 bodice, 3 band */
 export function machStoff(o) {
-    const m = new THREE.MeshPhysicalMaterial({ side: o.tuch ? THREE.DoubleSide : THREE.FrontSide, roughness: .5, metalness: .1, sheen: 1, sheenRoughness: .4, sheenColor: 0xffffff, iridescence: .5, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 420], anisotropy: .5, envMapIntensity: 1 });
+    const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, roughness: .5, metalness: .1, sheen: 1, sheenRoughness: .4, sheenColor: 0xffffff, iridescence: .5, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 420], anisotropy: .5, envMapIntensity: 1 });
     const u = m.userData.u = {
         cA1: { value: new THREE.Color() }, cA2: { value: new THREE.Color() }, cB1: { value: new THREE.Color() }, cB2: { value: new THREE.Color() },
-        pA: { value: new THREE.Vector4() }, pA2: { value: new THREE.Vector4() }, pB: { value: new THREE.Vector4() }, pB2: { value: new THREE.Vector4() },
+        pA: { value: new THREE.Vector4() }, pA2: { value: new THREE.Vector4() }, pB: { value: new THREE.Vector4() }, pB2: { value: new THREE.Vector4() }, qA: { value: new THREE.Vector4() }, qA2: { value: new THREE.Vector4() }, qB: { value: new THREE.Vector4() }, qB2: { value: new THREE.Vector4() }, uMu: { value: new THREE.Vector4(1, 0, 0, 0) }, uMuD: { value: new THREE.Vector2(0, 0) }, cMu: { value: new THREE.Color('#ffffff') }, tMuster: { value: null }, uOeff: { value: 9 }, uFutter: { value: new THREE.Vector4(1, 1, 1, 0) },
         uFluss: { value: new THREE.Vector4(0, 1, 0, 9) }, uFertig: { value: 1 }, uArt: { value: o.art }, uFaden: { value: new THREE.Color(o.faden || '#ffdb9a') }, uStick: { value: new THREE.Vector4(1, 1, 1, 1) },
         tPos: { value: null }, gitter: { value: new THREE.Vector3() }, ...o.gemein };
     m.defines = { ...m.defines, ...(o.tuch ? { TUCH: 1 } : {}) };
     m.onBeforeCompile = s => {
         Object.assign(s.uniforms, u);
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-            varying vec3 vLeib; varying vec2 vUvT, vFlach; varying vec4 vFalte; ${GLSL_WIEGE}
+            varying vec3 vLeib; varying vec2 vUvT, vFlach; varying vec4 vFalte; varying float vFrei; uniform vec2 uDreh;
             #ifdef TUCH
             ${GLSL_TUCH}
             uniform vec4 uFlach;
             #else
-            attribute vec2 kante;
+            attribute vec2 flach; attribute float frei; attribute vec4 kan;
             #endif`)
             .replace('#include <beginnormal_vertex>', `
             #ifdef TUCH
@@ -68,61 +73,80 @@ export function machStoff(o) {
                 #ifdef USE_TANGENT
                 vec3 objectTangent = normalize(tV);
                 #endif
-                vUvT = uv; vFalte = vec4(dot(tK, objectNormal), tP); vLeib = vec3(tP.x * uDreh.x - tP.z * uDreh.y, tP.y, tP.x * uDreh.y + tP.z * uDreh.x);
+                vFrei = 1.; vUvT = uv; vFalte = vec4(dot(tK, objectNormal), tP); vLeib = vec3(tP.x * uDreh.x - tP.z * uDreh.y, tP.y, tP.x * uDreh.y + tP.z * uDreh.x);
                 float rr = uFlach.x + uv.y * uFlach.y, ph = uv.x * uFlach.z; vFlach = vec2(cos(ph), sin(ph)) * rr;
             #else
                 vec3 objectNormal = normal;
                 #ifdef USE_TANGENT
                 vec3 objectTangent = normalize(vec3(0., 1., 0.) - normal * normal.y);
                 #endif
-                vUvT = kante; vFalte = vec4(0.); vLeib = position; vFlach = vec2(kante.x * .115, position.y);
+                vFrei = frei; vUvT = vec2(kan.w, kan.y); vFalte = vec4(0.); vLeib = position; vFlach = flach;
             #endif`)
             .replace('#include <begin_vertex>', `
             #ifdef TUCH
                 vec3 transformed = tP;
             #else
-                vec3 transformed = wiege(position);
+                vec3 transformed = position;
             #endif`);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_STOFF)
+            .replace('#include <clipping_planes_fragment>', 'if (vFrei < 0.) { discard; }')
             .replace('#include <color_fragment>', `
             float fl = distance(vLeib, uFluss.xyz) + (texture2D(tRausch, vLeib.xy * 1.3 + vLeib.z).r - .5) * .34 * min(1., uFluss.w * 2.);
             float M = uFertig > .5 ? 1. : smoothstep(uFluss.w, uFluss.w - .16, fl), saum = uFertig > .5 ? 0. : smoothstep(uFluss.w - .26, uFluss.w - .07, fl) * smoothstep(uFluss.w + .03, uFluss.w - .05, fl);
-            vec4 P1 = mix(pA, pB, M), P2 = mix(pA2, pB2, M); float hoch = uArt < 1.5 ? smoothstep(.05, .95, vUvT.y) : 0.;
-            vec3 farbe = mix(mix(cA1, cA2, hoch), mix(cB1, cB2, hoch), M); float faden = 0., perle = 0., relief = 0.;
+            vec4 P1 = mix(pA, pB, M), P2 = mix(pA2, pB2, M), P3 = mix(qA, qB, M), P4 = mix(qA2, qB2, M); float hoch = uArt < 1.5 ? smoothstep(.05, .95, vUvT.y) : uArt < 2.5 ? smoothstep(1.36, 1.06, vUvT.y) : uArt < 3.5 ? smoothstep(-.1, .95, vUvT.x) : 0.;
+            vec3 farbe = mix(mix(cA1, cA2, hoch), mix(cB1, cB2, hoch), M); float faden = 0., perle = 0., relief = 0., deck = 1.;
             #ifdef TUCH
-                if (uArt > .5 && uArt < 1.5) { float w = atan(vLeib.x, vLeib.z); if (abs(w) > 1.02) { discard; } }
+                if (uArt > .5 && uOeff < 1.5) { float w = atan(vLeib.x, vLeib.z); if (abs(w) > uOeff + .68) { discard; } }
             #endif
-            // embroidery: at the hem, along the opening, in the middle of the bodice
-            vec4 st = vec4(0.);
+            // embroidery: at the hem and along the opening
+            vec4 st = vec4(0.); float vH = 9.;
             #ifdef TUCH
+                vH = (1. - vUvT.y) * (uArt < .5 ? uFlach2.x : uFlach.y);
                 if (uArt < .5) {
-                    float vH = (1. - vUvT.y) * uFlach2.x; vec2 a = vec2(vUvT.x * 30., 1. - vH / .34); st = vH < .34 ? stick(vec2(a.x, 1. - a.y)) : vec4(0.);
-                    float vK = min(vUvT.x, 1. - vUvT.x) * (uFlach.x + vUvT.y * uFlach.y) * uFlach.z; float g = vUvT.y * uFlach.y / .62; if (vK < .155 && vH > .10) { vec4 s2 = stick(vec2(g * 2.2, vK / .155 * .62)); st = max(st * smoothstep(.0, .16, vK), s2 * smoothstep(.10, .16, vH)); }
-                } else { float vH = (1. - vUvT.y) * uFlach.y; if (vH < .22) { st = stick(vec2(vUvT.x * 34., vH / .22)) * .9; } }
-            #else
-                if (uArt > 1.5 && uArt < 2.5) { float x = vLeib.x / .20, y = (vLeib.y - 1.03) / .36; st = texture2D(tMieder, vec2(x + .5, y)); st *= step(0., vLeib.z) * step(abs(x), .5); }
+                    st = vH < .30 ? stick(vec2(floor(uFlach2.z + .5) * vUvT.x, vH / .30)) : vec4(0.);
+                    if (uFlach2.y < .5) { float vK = min(vUvT.x, 1. - vUvT.x) * (uFlach.x + vUvT.y * uFlach.y) * uFlach.z; float g = vUvT.y * uFlach.y / .60; if (vK < .15 && vH > .10) { vec4 s2 = stick(vec2(g * 2., vK / .15 * .62)); st = max(st * smoothstep(.0, .16, vK), s2 * smoothstep(.10, .16, vH)); } }
+                } else if (vH < .24) { st = stick(vec2(vUvT.x * 26., vH / .24)); }
             #endif
             faden = st.r * uStick.x; perle = st.g * uStick.x; relief = st.b * uStick.x;
             float tief = P2.y;                        // star fabric: colour sinks towards night, a thin cloud inside
             vec3 nebel = texture2D(tRausch, vFlach * .55).rgb; farbe = mix(farbe, farbe * (.20 + .95 * pow(nebel.g, 1.6)) + farbe.bgr * .10 * nebel.b, tief);
             farbe = mix(farbe, pow(farbe, vec3(1.10)) * .64, P2.z);              // velvet: deep middle
-            farbe = mix(farbe, sqrt(farbe) * .55 + .42, P1.w * .55 * (1. - tief));       // mother of pearl: milky
+            farbe = mix(farbe, sqrt(farbe) * .55 + .42, P1.w * .55 * (1. - tief) * (1. - P3.w) * (1. - min(1., P4.w)));       // mother of pearl: milky
+            vec3 nV = normalize(vViewPosition); float kipp = 1. - abs(dot(normalize(vNormal), nV)); farbe = mix(farbe, mix(farbe, farbe.brg * .55 + farbe * .55, smoothstep(.15, .85, kipp)), P4.y);           // two threads, two colours
+            { vec3 z = cB2 * 1.4 + .02; float a = sin(vFlach.x * 7. + vFlach.y * 3. + uZeit * .35 + 3. * nebel.r) * .5 + .5, b = pow(max(0., sin(vFlach.x * 13. - vFlach.y * 2. - uZeit * .5 + 5. * nebel.g)), 3.); farbe = mix(farbe, farbe * (.35 + .5 * a) + z * b * .5, P3.w); }     // northern light
             float web = texture2D(tRausch, vFlach * 7.).a; farbe *= 1. + (web - .5) * .09 * P2.w;
-            diffuseColor.rgb = mix(farbe, uFaden, clamp(faden * .92 + perle, 0., 1.));`)
-            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(P1.x, .30, clamp(faden + perle, 0., 1.)) + (web - .5) * .10 * P2.w;')
-            .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(P1.y, .60, clamp(faden, 0., 1.)); metalnessFactor = mix(metalnessFactor, .25, perle);')
+            // pleats, scales, leaves, petals
+            { float e = vUvT.x * uFlach2.w; float pl = abs(fract(e) - .5) * 2.; relief += P4.z * pl * .55; farbe *= 1. - P4.z * .38 * smoothstep(.45, 0., pl); }
+            float blatt = 0.; if (P4.w > .05) { float art = floor(max(qA2.w, qB2.w) + .5); vec2 n = art < 1.5 ? vec2(46., 62.) : art < 2.5 ? vec2(26., 30.) : vec2(24., 27.); if (uArt > 1.5) { n *= 1.5; } vec2 pp = uArt < 1.5 ? vec2(vUvT.x * uFlach.z * (uFlach.x + uFlach.y * .62), -vUvT.y * uFlach.y) : vec2(vFlach.x, vFlach.y); vec3 q = schuppe(vec2(pp.x, -pp.y) * n, art); float k = min(1., P4.w); blatt = q.x * k; relief += q.x * .9 * k; farbe *= mix(1., (.50 + .62 * q.x) * (.80 + .4 * q.y), k); farbe = mix(farbe, farbe * mix(vec3(1.), art < 1.5 ? vec3(.8, 1.1, 1.15) : art < 2.5 ? vec3(1.25, .85, .5) : vec3(1.15, 1.02, 1.05), q.y), k * .7); if (art > 2.5) { deck = max(deck * 1., step(.02, q.x)); } }
+            // brocade: raised gold pattern
+            vec4 mu = vec4(0.); { vec2 g = vec2(vFlach.x * uMuD.x - vFlach.y * uMuD.y, vFlach.x * uMuD.y + vFlach.y * uMuD.x) * uMu.x * (uUmriss > .5 ? .42 : 1.); if (uMu.z > .5) { g = vec2(vUvT.x * max(1., floor(uFlach.z * .55 * uMu.x + .5)), vUvT.y * uFlach.y * uMu.x); } mu = texture2D(tMuster, g) * uMu.y; vec4 b0 = P4.x > .01 ? texture2D(tMuster, uMu.y > .01 ? g * 2. + .25 : vFlach * (uUmriss > .5 ? 2.6 : 7.)) * P4.x * (uUmriss > .5 && uMu.y > .01 ? 0. : 1.) : vec4(0.); faden = max(faden, b0.r * .75); relief += b0.b * .5 + mu.b * .35 * uMu.w; }
+            float druck = max(mu.r, mu.g); farbe = mix(farbe, cMu * (mu.g > mu.r ? 1.15 : 1.), druck * (1. - faden)); float glanzM = druck * uMu.w;
+            // sheer fabrics: the threads close where one looks along them
+            { float nv = max(.10, 1. - kipp), a = 1. - pow(max(1e-3, P3.x), 1. / nv); a = mix(1., a, step(.01, P3.x));
+              if (P3.y > .01) { vec4 sp = texture2D(tSpitze, vFlach * 9.); float f = max(sp.r, sp.g); relief += f * .5 * P3.y; a = min(a, mix(1., .10 + .90 * smoothstep(.22, .42, f), P3.y)); farbe = mix(farbe, sqrt(farbe) * .4 + farbe * .7, P3.y * f * .5); }
+              deck = max(deck * a, clamp(faden + perle + druck + step(.05, blatt) * step(2.5, max(qA2.w, qB2.w)) * .85, 0., 1.)); if (vH < .006) { deck = 1.; }
+              if (uArt > 1.5 && (uArt < 2.5 || uArt > 3.5)) { farbe = mix(mix(farbe, vec3(1.), .55) * .55, farbe, deck); deck = 1.; }                // body parts have a lining
+              if (uFutter.a > .5) { float na = clamp(1. - kipp, .2, 1.); farbe = mix(uFutter.rgb * (.72 + .28 * na), farbe, deck); deck = 1.; } }             // skirts next to the body are lined: nothing shows through
+            diffuseColor.rgb = mix(farbe, uFaden, clamp(faden * .92 + perle, 0., 1.));
+            #ifdef TUCH
+                deck *= 1.;
+            #endif`)
+            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(P1.x, .28, glanzM), .30, clamp(faden + perle, 0., 1.)) + (web - .5) * .10 * P2.w;')
+            .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(mix(P1.y, .55, glanzM), .60, clamp(faden, 0., 1.)); metalnessFactor = mix(metalnessFactor, .25, perle);')
             // folded cloth on the floor always shows its good side
             .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', o.tuch ? '( gl_FrontFacing || vLeib.y < .055 ) ? 1.0 : - 1.0' : '1.0'))
             .replace('#include <normal_fragment_maps>', `
             { vec2 k = (texture2D(tRausch, vFlach * 1.9 + .37).ba - .5) * mix(.16, .05, P2.z) + (texture2D(tRausch, vFlach * 5.3).ba - .5) * .07;
               vec3 pX = dFdx(-vViewPosition), pY = dFdy(-vViewPosition); float hX = dFdx(relief), hY = dFdy(relief); vec3 r1 = cross(pY, normal), r2 = cross(normal, pX); float det = dot(pX, r1) * faceDirection; vec3 gr = sign(det) * (hX * r1 + hY * r2) * .0011;
-              normal = normalize(normal + tbn[0] * k.x + tbn[1] * k.y); normal = normalize(abs(det) * normal - gr); }`)
+              normal = normalize(normal + tbn[0] * k.x + tbn[1] * k.y); normal = abs(det) > 1e-14 ? normalize(abs(det) * normal - gr) : normal; }`)
             .replace('#include <emissivemap_fragment>', `
             { vec3 V = normalize(vViewPosition), Lm = normalize(vec3(-.45, .62, .65)), Hh = normalize(V + Lm); vec3 h = normalize(vec3(dot(Hh, tbn[0]), dot(Hh, tbn[1]), dot(Hh, normal))), vt = vec3(dot(V, tbn[0]), dot(V, tbn[1]), max(.25, dot(V, normal)));
               float k1, k2, k3; vec2 par = vt.xy / vt.z; float g = 0.; vec3 e = vec3(0.);
               if (tief > .01) { e += vec3(.85, .92, 1.) * funken(vFlach - par * .012, 26., 1., h, 6., k1) * 5.; e += vec3(1., .82, .95) * funken(vFlach - par * .035, 15., 5., h, 4., k2) * 5.; e += vec3(.75, .85, 1.) * funken(vFlach - par * .060, 48., 9., h, 3., k3) * 2.6; e *= tief; e += farbe * (.10 + .9 * pow(nebel.r, 3.)) * tief * .55; }
               { float nv = max(0., dot(normal, V)), li = .35 + .65 * smoothstep(-.4, .8, dot(normal, Lm)); e += pow(max(farbe, vec3(.004)), vec3(.62)) * pow(1. - nv, 2.1) * P2.z * 1.05 * li * (1. - faden); }      // velvet: bright edges of every fold
-              float fein = funken(vFlach, 95., 2., h, 22., k1); e += (farbe * .6 + .5) * fein * 2.6 * (1. - P2.z * .75) * (.35 + .65 * hoch) * uStick.y;
+              float fein = funken(vFlach, 95., 2., h, 22., k1); e += (farbe * .6 + .5) * fein * 2.6 * (1. - P2.z * .75) * (1. - .8 * step(.01, P3.y)) * (.35 + .65 * hoch) * uStick.y;
+              if (P3.z > .01) { float g1 = funken(vFlach, 70., 3., h, 9., k2), g2 = funken(vFlach + .13, 120., 6., h, 14., k3), g3 = funken(vFlach + .37, 34., 11., h, 7., k1); e += (vec3(1.) * .75 + farbe * .5) * (g1 * 6. + g2 * 4. + g3 * 7.) * P3.z + farbe * (k2 + k3) * .10 * P3.z; }
+              if (P3.w > .01) { float a = pow(max(0., sin(vFlach.x * 13. - vFlach.y * 2. - uZeit * .5 + 5. * nebel.g)), 3.), b = pow(max(0., sin(vFlach.x * 8. + vFlach.y * 4. + uZeit * .3 + 4. * nebel.r)), 4.); e += (cB2 * a + mix(cB1, cB2.brg, .4) * b * .6) * .55 * P3.w; }
               float glanz = funken(vFlach, 160., 4., h, 14., k2); e += uFaden * (glanz * 3.5 + .10) * faden; e += uFaden * perle * pow(max(0., dot(normal, Hh)), 40.) * 2.2;
               totalEmissiveRadiance += e; totalEmissiveRadiance += (mix(cB1, cB2, hoch) * .8 + .35) * saum * (1.2 + 2.5 * funken(vFlach, 60., 6., vec3(0., 0., 1.), 1., k3)); }`)
             .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -131,17 +155,25 @@ export function machStoff(o) {
             .replace('#include <aomap_fragment>', `
               float hohl = clamp(vFalte.x * -faceDirection * .040, -1., 1.); float ao = mix(1., .34, smoothstep(0., .85, -hohl)) ;
               #ifdef TUCH
-                ao *= mix(.45, 1., smoothstep(.0, .11, vLeib.y)) * mix(.55, 1., smoothstep(1.11, .98, vLeib.y)); if (uArt > .5) { float w = abs(atan(vLeib.x, vLeib.z)); ao *= mix(1., .30, smoothstep(.22, .62, w)); }
+                ao *= mix(.45, 1., smoothstep(.0, .11, vLeib.y)) * mix(.72, 1., smoothstep(.02, .14, vUvT.y)); if (uArt > .5 && uOeff < 1.5) { float w = abs(atan(vLeib.x, vLeib.z)); ao *= mix(1., .30, smoothstep(uOeff - .12, uOeff + .28, w)); }
                 if (faceDirection < 0.) { ao *= .55; }
               #endif
+              ao *= mix(1., .62, smoothstep(.5, .0, blatt) * step(.05, P4.w));
+              #ifndef TUCH
+                ao *= mix(.72, 1., smoothstep(.0, .010, vFrei));
+              #endif
               reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao; reflectedLight.directDiffuse *= mix(1., ao, .55); reflectedLight.directSpecular *= mix(1., ao, .5);
+              #ifdef TUCH
+                { float am = smoothstep(.01, .11, vLeib.y); reflectedLight.directSpecular *= mix(.22, 1., am); reflectedLight.indirectSpecular *= mix(.5, 1., am); }     // cloth on the floor stays calm
+              #endif
               #ifdef USE_SHEEN
               sheenSpecularIndirect *= ao; sheenSpecularDirect *= mix(1., ao, .5);
               #endif`)
-            .replace('uniform vec4 uStick;', 'uniform vec4 uStick; uniform vec4 uFlach, uFlach2; uniform sampler2D tMieder;');
+            .replace('#include <opaque_fragment>', '{ float ko = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); diffuseColor.a = deck > .98 ? 1. : clamp(deck + (ko - .5) * .25, 0., 1.); if (uUmriss > .5) { diffuseColor.a = 1.; } if (diffuseColor.a < .04) { discard; } }\n#include <opaque_fragment>')
+            .replace('uniform vec4 uStick;', 'uniform vec4 uStick; uniform vec4 uFlach, uFlach2; uniform float uOeff; uniform vec4 uFutter; uniform sampler2D tSpitze; varying float vFrei;');
     };
     m.customProgramCacheKey = () => 'stoff' + (o.tuch ? 't' : 'k');
-    u.uFlach = { value: new THREE.Vector4(.17, 1.2, 5, 0) }; u.uFlach2 = { value: new THREE.Vector4(1.13, 0, 0, 0) };
+    u.uFlach = { value: new THREE.Vector4(.17, 1.2, 5, 0) }; u.uFlach2 = { value: new THREE.Vector4(1.13, 0, 30, 60) };
     return m;
 }
 
@@ -156,9 +188,9 @@ export function schattenStoff(u) {
 export function machTuell(o) {
     return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, defines: { TUCH: 1 },
         uniforms: { tPos: { value: null }, gitter: { value: new THREE.Vector3() }, uFarbe: { value: new THREE.Color('#cfd8ff') }, uFarbe2: { value: new THREE.Color('#ffffff') }, uDicht: { value: o.dicht }, uFlach: { value: new THREE.Vector4(.11, .8, 4, 0) }, uSaum: { value: o.saum }, uMuster: { value: o.muster || 1 }, ...o.gemein },
-        vertexShader: `${GLSL_TUCH} ${GLSL_WIEGE} uniform vec4 uFlach; varying vec3 vN, vP; varying vec2 vU, vF; varying float vK;
+        vertexShader: `${GLSL_TUCH} uniform vec4 uFlach; varying vec3 vN, vP; varying vec2 vU, vF; varying float vK;
             void main() { vec3 a, b, k, p; tuchPunkt(uv, p, a, b, k); vN = normalize(cross(b, a)); vK = dot(k, vN); vP = p; vU = uv; float r = uFlach.x + uv.y * uFlach.y, f = uv.x * uFlach.z; vF = vec2(cos(f), sin(f)) * r; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-        fragmentShader: `precision highp float; varying vec3 vN, vP; varying vec2 vU, vF; varying float vK; uniform vec3 uFarbe, uFarbe2; uniform float uDicht, uSaum, uMuster, uZeit; uniform vec4 uFlach; uniform sampler2D tStick, tRausch; ${GLSL_STOFF.match(/float zuf[\s\S]*?\n}\n(?=vec4 stick)/)[0]}
+        fragmentShader: `precision highp float; varying vec3 vN, vP; varying vec2 vU, vF; varying float vK; uniform vec3 uFarbe, uFarbe2; uniform float uDicht, uSaum, uMuster, uZeit, uUmriss; uniform vec4 uFlach; uniform sampler2D tStick, tRausch; ${GLSL_STOFF.match(/float zuf[\s\S]*?\n}\n(?=vec4 stick)/)[0]}
             void main() { vec3 V = normalize(cameraPosition - vP), N = normalize(vN); if (dot(N, V) < 0.) { N = -N; } float nv = max(.06, dot(N, V));
                 float a = 1. - pow(1. - uDicht, 1. / nv); a = min(a, .72); float vH = (1. - vU.y) * uFlach.y;
                 vec4 st = vH < uSaum ? texture2D(tStick, vec2(vU.x * uMuster, vH / uSaum)) : vec4(0.); float saum = smoothstep(.010, .004, vH);
@@ -167,5 +199,5 @@ export function machTuell(o) {
                 float k1, k2; vec3 H = normalize(V + L), T = normalize(cross(N, vec3(0., 1., .01))), B = cross(N, T); vec3 h = vec3(dot(H, T), dot(H, B), dot(H, N));
                 float s = funken(vF, 24., 3., h, 5., k1), s2 = funken(vF, 80., 8., h, 18., k2); float f = clamp(st.r * .75 + st.g, 0., 1.) + saum;
                 c += vec3(.95, .97, 1.) * (s * 3.4 + s2 * 2.2) * (.4 + .6 * vU.y) + f * vec3(.75, .8, 1.) * (.35 + .5 * d); a = clamp(a + k1 * .55 + f * .55, 0., .95); a *= smoothstep(0., .03, vU.y);
-                gl_FragColor = vec4(c, a); }` });
+                gl_FragColor = vec4(c, a); if (uUmriss > .5) { if (vU.y < .002) { discard; } vec3 nn = normalize((viewMatrix * vec4(N, 0.)).xyz); gl_FragColor = vec4(nn.xy * .5 + .5, clamp(f, 0., 1.), .90); } }` });
 }

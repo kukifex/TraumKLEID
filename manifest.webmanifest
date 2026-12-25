@@ -1,7 +1,7 @@
 {
     "name": "TraumKLEID",
     "short_name": "TraumKLEID",
-    "description": "Kleider wie aus dem Märchen. Stilprobe: die Mondweberin.",
+    "description": "Kleider wie aus dem Märchen: gestalten, drehen, staunen.",
     "lang": "de",
     "start_url": "./",
     "scope": "./",

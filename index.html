@@ -2,15 +2,14 @@
 <html lang="de">
 <head>
     <meta charset="utf-8">
-    <title>TraumKLEID – Stilprobe</title>
+    <title>TraumKLEID</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="TraumKLEID">
     <meta name="theme-color" content="#141238">
-    <meta name="robots" content="noindex">
-    <meta name="description" content="Kleider wie aus dem Märchen. Stilprobe: die Mondweberin.">
+    <meta name="description" content="Kleider wie aus dem Märchen: gestalten, drehen, staunen.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
@@ -19,57 +18,84 @@
 <body>
     <div id="buehne"></div>
 
-    <section id="start">
+    <section id="start" class="seite">
         <div class="himmel" aria-hidden="true"></div>
-        <header>
-            <h1>Traum<span>KLEID</span></h1>
-            <p>Die Mondweberin</p>
-        </header>
-        <div class="karten">
-            <button type="button" class="karte" data-f="a"><img src="img/karte-a.webp" alt="" width="480" height="640"><span><b>Mondlicht</b>Stoff, der wirklich fällt und schwingt</span></button>
-            <button type="button" class="karte" data-f="b"><img src="img/karte-b.webp" alt="" width="480" height="640"><span><b>Blattgold</b>gemalt wie in einem alten Märchenbuch</span></button>
+        <header><h1>Traum<span>KLEID</span></h1><p>Kleider wie aus dem Märchen</p></header>
+        <div class="tore">
+            <button type="button" class="tor gross" id="t-kleid"><img src="img/tor-kleid.webp" alt="" width="640" height="800"><span><b>Kleider</b>gestalten und tanzen lassen</span></button>
+            <button type="button" class="tor" id="t-mandala"><img src="img/tor-mandala.webp" alt="" width="480" height="600"><span><b>Mandalas</b>buntes Glas, das klingt</span></button>
+            <button type="button" class="tor" id="t-galerie"><img src="img/tor-galerie.webp" alt="" width="480" height="600"><span><b>Galerie</b>deine Werke</span></button>
         </div>
-        <p class="leise">Am schönsten mit Ton</p>
+        <div class="fuss"><button type="button" class="pille" id="t-weiter" hidden>Weiter gestalten</button><button type="button" class="rund" id="t-mehr" aria-label="Einstellungen"></button></div>
     </section>
 
-    <div id="laden" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46"/><circle id="lauf" cx="60" cy="60" r="46" pathLength="100"/><path d="M72 34a28 28 0 1 0 14 40a22 22 0 1 1-14-40z"/></svg><p>Der Mond geht auf …</p></div>
+    <section id="wahl" class="seite rolle" hidden>
+        <div class="himmel" aria-hidden="true"></div>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Wen möchtest du ankleiden?</h2></div>
+        <div id="damen"></div>
+    </section>
 
-    <nav id="oben" class="blende" hidden>
-        <button type="button" id="k-heim" aria-label="Zur Auswahl"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
-        <span class="luecke"></span>
-        <button type="button" id="k-zurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M8.5 5L4 9.5L8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11H9"/></svg></button>
-        <button type="button" id="k-vor" aria-label="Wieder vor"><svg viewBox="0 0 24 24"><path d="M15.5 5L20 9.5L15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h5"/></svg></button>
-        <button type="button" id="k-nah" aria-label="Nah heran"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
-        <button type="button" id="k-foto" aria-label="Bild speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5L16.5 11M5 19.5h14"/></svg></button>
-        <button type="button" id="k-mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></svg></button>
+    <section id="galerie" class="seite rolle" hidden>
+        <div class="himmel" aria-hidden="true"></div>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Galerie</h2></div>
+        <div id="werke"></div>
+    </section>
+
+    <section id="mandalas" class="seite rolle" hidden>
+        <div class="himmel" aria-hidden="true"></div>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Mandalas</h2></div>
+        <div id="muster24"></div>
+    </section>
+
+    <section id="glas" class="seite" hidden>
+        <div class="himmel" aria-hidden="true"></div>
+        <div id="scheibe"></div>
+        <aside id="gwerk">
+            <div class="kreis"><canvas id="grad" width="440" height="440" aria-label="Farbkreis"></canvas><i id="gpunkt"></i></div>
+            <label class="hell"><span>Helligkeit</span><input type="range" id="ghell" min="8" max="100" value="90"></label>
+            <div class="proben" id="gproben"></div>
+            <div class="nurz"><label class="schieb">Strich <input type="range" id="gbreit" min="3" max="34" value="11"></label><label class="schieb">Spiegel <input type="range" id="gzahl" min="3" max="24" value="10"></label></div>
+            <button type="button" class="schalter" id="gspiegel" aria-pressed="true">Alle gleichen Felder</button>
+            <button type="button" class="pille" id="gspiel">Spieluhr</button>
+        </aside>
+        <nav class="leiste" id="goben"><button type="button" class="rund" id="g-heim" aria-label="Zurück"></button><span class="luecke"></span><button type="button" class="rund" id="g-zurueck" aria-label="Rückgängig"></button><button type="button" class="rund" id="g-vor" aria-label="Wieder vor"></button><button type="button" class="rund" id="g-bild" aria-label="Bild und Druck"></button></nav>
+    </section>
+
+    <nav id="oben" class="blende leiste" hidden>
+        <button type="button" class="rund" id="k-heim" aria-label="Zur Auswahl"></button><span id="titel"></span><span class="luecke"></span>
+        <button type="button" class="rund" id="k-zurueck" aria-label="Rückgängig"></button><button type="button" class="rund" id="k-vor" aria-label="Wieder vor"></button><button type="button" class="rund" id="k-nah" aria-label="Nah heran"></button><button type="button" class="rund" id="k-herz" aria-label="In der Galerie speichern"></button><button type="button" class="rund" id="k-foto" aria-label="Bild und Druck"></button><button type="button" class="rund" id="k-mehr" aria-label="Einstellungen"></button>
     </nav>
-
     <aside id="werk" class="blende" hidden>
-        <div class="teile" role="tablist" aria-label="Teil des Kleides"></div>
-        <div class="kreis"><canvas id="rad" width="440" height="440" aria-label="Farbkreis"></canvas><i id="punkt"></i></div>
-        <div class="regler">
-            <div class="toepfe"><button type="button" id="t1" aria-label="Farbe oben"><i></i>oben</button><button type="button" id="t2" aria-label="Farbe am Saum"><i></i>Saum</button></div>
-            <label class="hell"><span>Helligkeit</span><input type="range" id="hell" min="8" max="100" value="80"></label>
-        </div>
-        <div class="stoffe" role="radiogroup" aria-label="Stoff"></div>
-        <div class="paletten" aria-label="Fertige Paletten"></div>
+        <div class="haupt" role="tablist"><button type="button" data-h="schnitt" role="tab"></button><button type="button" data-h="teil" role="tab"></button><button type="button" data-h="palette" role="tab"></button><button type="button" data-h="buehne" role="tab"></button></div>
+        <div id="inhalt"></div>
     </aside>
+    <button type="button" id="auftritt" class="blende" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></svg>Auftritt</button>
+    <p id="hauch" class="blende weg" role="status"></p>
 
-    <button type="button" id="auftritt" class="blende" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5a8.5 8.5 0 1 0 3.3 11.8A6.8 6.8 0 1 1 16.5 4.5z"/></svg>Auftritt</button>
+    <div id="laden" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46"/><circle id="lauf" cx="60" cy="60" r="46" pathLength="100"/><path d="M60 30l6.5 22.5L89 59l-22.5 6.5L60 88l-6.5-22.5L31 59l22.5-6.5z"/></svg><p id="ladetext">Die Stoffe werden ausgebreitet …</p></div>
 
     <dialog id="mehr">
         <h2>Einstellungen</h2>
-        <label><input type="checkbox" id="e-ton"> Klang</label>
+        <label><input type="checkbox" id="e-ton"> Geräusche</label>
         <label><input type="checkbox" id="e-musik"> Musik im Hintergrund</label>
         <label><input type="checkbox" id="e-neig"> Licht folgt dem Neigen des Tablets</label>
         <label>Bildqualität <select id="e-guete"><option value="auto">Automatisch</option><option value="hoch">Hoch</option><option value="spar">Sparsam</option></select></label>
         <p class="leise" id="e-version"></p>
-        <div class="knoepfe"><button type="button" id="e-neu">Kleid zurücksetzen</button><button type="button" id="e-zu" class="haupt">Fertig</button></div>
+        <div class="knoepfe"><button type="button" id="e-nutzung" hidden>Nutzung ansehen</button><button type="button" id="e-neu" hidden>Kleid zurücksetzen</button><button type="button" id="e-zu" class="gold">Fertig</button></div>
     </dialog>
+    <dialog id="bilder">
+        <h2>Bild und Druck</h2>
+        <div class="wahlen" id="bildwahl"></div>
+        <div class="knoepfe"><button type="button" id="b-zu" class="gold">Schließen</button></div>
+    </dialog>
+    <dialog id="frage"><p id="fragetext"></p><div class="knoepfe"><button type="button" id="f-nein">Abbrechen</button><button type="button" id="f-ja" class="gold">Ja</button></div></dialog>
+    <div id="druck"></div>
     <div id="rate" hidden></div>
 
     <script src="js/kern.js"></script>
     <script src="js/frisch.js"></script>
+    <script src="js/nutzung.js"></script>
+    <script src="js/nutzung-app.js"></script>
     <script type="module" src="js/start.js"></script>
 </body>
 </html>
