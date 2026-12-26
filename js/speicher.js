@@ -1,4 +1,4 @@
-/* speicher.js - gallery on the device (IndexedDB): dresses, mandalas, drawings with a small picture */
+/* speicher.js - gallery on the device (IndexedDB): dresses with a small picture (may still hold mandalas of version 1, they are left alone) */
 let db = null;
 function auf() { return db || (db = new Promise((ok, nein) => { const a = indexedDB.open('TraumKLEID', 1); a.onupgradeneeded = () => { a.result.createObjectStore('werke', { keyPath: 'id' }); }; a.onsuccess = () => { a.result.onversionchange = () => { a.result.close(); db = null; }; ok(a.result); }; a.onerror = () => { db = null; nein(a.error); }; })); }
 const mach = async (art, tu) => { const d = await auf(); return new Promise((ok, nein) => { const t = d.transaction('werke', art), r = tu(t.objectStore('werke')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => nein(t.error); }); };

@@ -2,7 +2,8 @@
 import * as THREE from '../lib/three.module.js';
 import { lidLinien, starrAn } from './koerper.js';
 
-const X0 = -.075, Y0 = 1.535, FE = .15;                    // painted part of the canonical face, metres
+const X0 = -.078, Y0 = 1.545, FE = .156;                   // painted part of the canonical face, metres
+const MUND = [1.5843, .0158];                              // line of the lips and half width on the canonical face (entwurf/kopf.html shows the grid)
 const mix = (a, b, t) => a + (b - a) * t;
 
 /** paints the make-up; o: { lippe, lid, wange, braue, haut (hex colours), staerke, schmuck: 'perlen' | 'sterne' | 'kohl' | 'blatt' | '' , schmuckF } */
@@ -16,73 +17,72 @@ export function maleGesicht(c, o) {
     const strich = (A, w, col, druck) => { const L = [], R = [], n = A.length - 1; for (let i = 0; i <= n; i++) { const a = A[Math.max(0, i - 1)], b = A[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = w / 2 * druck(i / n), nx = -(b[1] - a[1]) / l * h, ny = (b[0] - a[0]) / l * h; L.push([A[i][0] + nx, A[i][1] + ny]); R.push([A[i][0] - nx, A[i][1] - ny]); } x.fillStyle = col; x.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
     const weichS = (A, w, h, a, druck, n = 7) => { for (let i = 0; i < n; i++) { strich(A, w * (1 - i / n * .92), C(h, a / n * 1.6), druck); } };
     const flaeche = (A, col) => { x.fillStyle = col; x.beginPath(); A.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
-    const st = o.staerke === undefined ? 1 : o.staerke, [ob, un] = lidLinien().map(L => { const m = 9, A = []; for (let i = 0; i <= m; i++) { const z = mix(L[0][0], L[L.length - 1][0], i / m); let w = 0, y = 0; for (const p of L) { const k = Math.exp(-(((p[0] - z) / .0022) ** 2)); w += k; y += k * p[1]; } A.push([z, y / w]); } return A; });
-    const bauch = t => Math.pow(Math.sin(Math.PI * Math.min(1, t)), .7);
+    const st = o.staerke === undefined ? 1 : o.staerke, [ob, un] = lidLinien().map(L => { const m = 11, A = []; for (let i = 0; i <= m; i++) { const z = mix(L[0][0], L[L.length - 1][0], i / m); let w = 0, y = 0; for (const p of L) { const k = Math.exp(-(((p[0] - z) / .0024) ** 2)); w += k; y += k * p[1]; } A.push([z, y / w]); } return A; });
+    const bauch = t => Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, t))), .7), hin = (A, dx, dy) => A.map(p => [p[0] + dx, p[1] + dy]);
+    // measures taken from the face itself: eye (inner, outer, top, bottom), mouth, nose
+    const EI = ob[0][0], EA = ob[ob.length - 1][0], EM = (EI + EA) / 2, EW = EA - EI, EO = Math.max(...ob.map(p => p[1])), EU = Math.min(...un.map(p => p[1])), EY = ob[ob.length - 1][1], NY = 1.6045, MY = MUND[0], MW = MUND[1], rosa = dunkler(o.haut, .30, '#d8486c'), zart = dunkler(o.haut, .34, '#a83c5c');
 
-    // ---- skin: warmth, light, soft shadow
+    // ---- skin: a breath of colour over cheeks and nose, light where it curves forward
+    fleck(0, NY + .008, .050, .013, o.wange, .16 * st);
     beide(() => {
-        fleck(.0430, 1.6130, .0270, .0165, o.wange, .50 * st, .42); fleck(.0395, 1.6165, .0130, .0070, o.wange, .22 * st, .35);
-        fleck(.0430, 1.6330, .0150, .0050, '#ffffff', .16, .45);
-        fleck(.0600, 1.6050, .0170, .0420, dunkler(o.haut, .35, '#8a3a5c'), .16, -.2);
-        fleck(.0055, 1.6010, .0030, .0018, dunkler(o.haut, .5, '#7a2038'), .30); fleck(.0118, 1.6055, .0030, .0050, dunkler(o.haut, .35, '#a04058'), .28);
+        fleck(EM + .008, EU - .0145, .0300, .0150, o.wange, .40 * st, .20); fleck(EM + .005, EU - .0125, .0165, .0075, o.wange, .26 * st, .20);
+        fleck(.0560, 1.5850, .0140, .0300, zart, .10, -.25);
+        fleck(.0046, NY - .0020, .0024, .0013, zart, .42);
     });
-    fleck(0, 1.6115, .0095, .0060, o.wange, .22 * st); fleck(0, 1.6135, .0032, .0030, '#ffffff', .36); fleck(0, 1.628, .0030, .0200, '#ffffff', .22); fleck(0, 1.5600, .0120, .0040, dunkler(o.haut, .4, '#9a4058'), .26); fleck(0, 1.5480, .0140, .0080, o.wange, .12 * st); fleck(0, 1.5880, .0030, .0050, dunkler(o.haut, .25, '#a04a60'), .18);
+    fleck(0, NY - .0028, .0066, .0026, zart, .46); beide(() => { fleck(.0068, NY + .0030, .0022, .0048, zart, .22, .15); fleck(.0072, NY + .030, .0030, .0150, zart, .10); }); { const hl = {}; new THREE.Color(o.haut).getHSL(hl); fleck(0, NY + .0066, .0040, .0036, heller(o.haut, .75), .20 + .30 * hl.l); } fleck(0, NY + .0240, .0024, .0150, '#ffffff', .22); fleck(0, 1.5630, .0110, .0050, o.wange, .20 * st); fleck(0, 1.7000, .0380, .0180, zart, .10);
 
     // ---- eyes
     beide(() => {
-        const hin = (A, dx, dy, k = 0) => A.map((p, i) => [p[0] + dx + k * i / A.length, p[1] + dy]);
-        // shadow: soft wide, deeper to the outer corner, shimmer in the middle and inside
-        weichS(kurve([[.0135, 1.6432], [.020, 1.6480], [.0315, 1.6512], [.044, 1.6495], [.0535, 1.6450]]), .0125, o.lid, .62 * st, t => .35 + .65 * bauch(t), 9);
-        fleck(.0470, 1.6462, .0120, .0062, dunkler(o.lid, .45), .50 * st, .35); fleck(.0510, 1.6440, .0090, .0035, dunkler(o.lid, .6), .40 * st, .65);
-        fleck(.0300, 1.6500, .0085, .0030, heller(o.lid, .75), .50 * st); fleck(.0135, 1.6405, .0045, .0040, '#fff2ea', .50 * st);
-        weichS(kurve([[.024, 1.6335], [.034, 1.6318], [.044, 1.6338], [.0505, 1.6400]]), .0052, o.lid, .42 * st, t => .3 + .7 * t, 6);
-        weichS(kurve([[.019, 1.6325], [.030, 1.6295], [.042, 1.6312]]), .0035, '#ffffff', .22, bauch, 5);                 // small bright cushion below the eye
-        // the line of the lid with a wing, soft shadow of the lashes over it
-        const L = kurve([...hin(ob, 0, .0004), [.0515, 1.6432], [.0555, 1.6462]]); weichS(L, .0060, dunkler(o.lid, .75, '#1a0c20'), .55, t => .25 + .75 * Math.pow(t, .8) * (t > .9 ? (1 - t) * 10 : 1)); strich(L, .0026, C('#1a0c1e', .96), t => (.25 + .75 * t) * (t > .86 ? Math.pow((1 - t) / .14, .8) : 1));
-        strich(kurve([...un.slice(5), [.0500, 1.6415]]), .0011, C('#4a2438', .75), t => .3 + .7 * t); strich(kurve(hin(un.slice(1, 8), 0, .0006)), .0010, C('#ffd9d6', .75), bauch);
-        fleck(.0152, 1.6408, .0026, .0018, '#e8747c', .75);
-        // crease above
-        const K = kurve([[.0170, 1.6462], [.0230, 1.6502], [.0320, 1.6518], [.0415, 1.6500], [.0495, 1.6455]]); strich(K, .0011, C(dunkler(o.haut, .55, '#5a2038'), .75), t => Math.pow(Math.sin(Math.PI * Math.pow(t, .8)), .6)); weichS(K, .0036, dunkler(o.haut, .5, '#7a3050'), .30, bauch, 5);
-        // eyebrow: single hairs along a calm arch
-        const B = kurve([[.0125, 1.6560], [.0200, 1.6585], [.0310, 1.6612], [.0425, 1.6614], [.0555, 1.6565]], 90), BW = t => .0054 * (t < .12 ? .55 + t * 3.75 : 1) * Math.pow(1 - Math.max(0, t - .3) / .7 * .92, .9); weichS(B, 1, o.braue, .95, BW, 6);
-        let z = 77; const R = () => (z = (z * 16807) % 2147483647) / 2147483647; x.strokeStyle = C(dunkler(o.braue, .25, '#1c0c14'), .50); for (let i = 0; i < 190; i++) { const t = i / 190 * .97, p = B[Math.round(t * 90)], q = B[Math.min(90, Math.round(t * 90) + 3)], a = Math.atan2(q[1] - p[1], q[0] - p[0]), h = BW(t), v = R() * 2 - 1, w = a + mix(1.0, .15, Math.min(1, t * 2.2)) * (v < .2 ? 1 : -.25), l = .0030 + .0016 * R(); x.lineWidth = .00016 + .00014 * R(); const px = p[0], py = p[1] + v * h * .42; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(w) * l * .6, py + Math.sin(w) * l * .6, px + Math.cos((w + a) / 2) * l, py + Math.sin((w + a) / 2) * l * .9); x.stroke(); }
-        fleck(.0400, 1.6555, .0140, .0032, '#fff4ec', .30 * st, -.10);
+        // shadow of colour: soft over the whole lid, deeper outside, a little shimmer in the middle and in the inner corner
+        weichS(kurve([[EI - .001, EO - .0040], [EI + EW * .25, EO + .0022], [EM, EO + .0040], [EI + EW * .78, EO + .0020], [EA + .0035, EY + .0055]]), .0100, o.lid, .52 * st, t => .30 + .70 * bauch(t), 10); fleck(EA - .0030, EY + .0040, .0110, .0050, dunkler(o.lid, .40), .42 * st, -.35); fleck(EM, EO + .0030, .0090, .0024, heller(o.lid, .8), .55 * st); fleck(EI - .0010, ob[0][1] - .0010, .0042, .0034, '#fff4ec', .75 * st);
+        // lower lid: bright cushion with a thin warm line below
+        weichS(kurve([[EI + .006, EU + .0010], [EM, EU - .0022], [EA - .006, EU + .0008]]), .0040, '#fff2ee', .34, bauch, 8);
+        weichS(kurve([[EM - .002, EU + .0003], [EA - .008, un[8][1] - .0008], [EA + .0010, EY - .0016]]), .0034, dunkler(o.lid, .30, '#7a3050'), .50 * st, t => .15 + .85 * t, 6);
+        // line of the lashes: broad and dark, warm at the edge, ending in a short lifted wing
+        const L = kurve([...hin(ob, 0, .0007), [EA + .0026, EY + .0012], [EA + .0062, EY + .0044]], 80), dr = t => (.22 + .78 * Math.pow(Math.min(1, t * 1.25), .9)) * (t > .84 ? Math.pow(Math.max(0, (1 - t) / .16), .75) : 1); weichS(hin(L, 0, .0009), .0052, '#5a2438', .50, dr, 7); strich(L, .0036, C('#1e0c18', 1), dr);
+        strich(kurve([...un.slice(7), [EA + .0012, EY - .0004]]), .0011, C('#5c2c3c', .80), t => .20 + .80 * t); strich(kurve(hin(un.slice(1, 9), 0, .0008)), .0011, C('#ffc8c8', .85), bauch); fleck(EI + .0012, ob[0][1] - .0012, .0024, .0017, '#f08c94', .80);
+        // fold of the lid
+        const K = kurve([[EI + .0020, EO - .0010], [EI + EW * .28, EO + .0044], [EM + .002, EO + .0060], [EI + EW * .82, EO + .0036], [EA + .0030, EY + .0066]]); strich(K, .0010, C(dunkler(o.haut, .50, '#7a3048'), .72), t => Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, .85))), .6)); weichS(hin(K, 0, .0004), .0030, zart, .26, bauch, 5);
+        // eyebrow: soft, nearly straight, ends fine; powder first, then hairs
+        const B0 = EO + .0138, B = kurve([[EI + .0010, B0 - .0002], [EI + EW * .30, B0 + .0010], [EI + EW * .66, B0 + .0018], [EA - .0010, B0 + .0002], [EA + .0050, B0 - .0040]], 90), BW = t => .0046 * Math.pow(Math.min(1, .06 + t * 3.6), .75) * Math.pow(1 - Math.max(0, t - .35) / .65 * .94, .85); weichS(B, 1, o.braue, 1.05, BW, 10);
+        let z = 77; const R = () => (z = (z * 16807) % 2147483647) / 2147483647; x.strokeStyle = C(dunkler(o.braue, .18, '#2c1420'), .34); for (let i = 0; i < 150; i++) { const t = i / 150 * .95, k = Math.round(t * 90), p = B[k], q = B[Math.min(90, k + 3)], a = Math.atan2(q[1] - p[1], q[0] - p[0]), v = R() * 2 - 1, w = a + mix(.85, .10, Math.min(1, t * 2.4)) * (v < .2 ? 1 : -.2), l = .0028 + .0014 * R(); x.lineWidth = .00016 + .00012 * R(); const px = p[0], py = p[1] + v * BW(t) * .40; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(w) * l * .6, py + Math.sin(w) * l * .6, px + Math.cos((w + a) / 2) * l, py + Math.sin((w + a) / 2) * l * .9); x.stroke(); }
     });
 
-    // ---- lips: gradient towards the middle, soft edge, gloss
-    const mitte = 1.5775, OB = kurve([[-.0188, 1.5792], [-.0105, 1.5830], [-.0040, 1.5856], [0, 1.5843], [.0040, 1.5856], [.0105, 1.5830], [.0188, 1.5792]], 70), UB = kurve([[.0188, 1.5792], [.0125, 1.5706], [.0050, 1.5660], [0, 1.5654], [-.0050, 1.5660], [-.0125, 1.5706], [-.0188, 1.5792]], 70);
-    const gross = k => OB.concat(UB).map(p => [p[0] * k, mitte - .002 + (p[1] - mitte + .002) * k]); for (let i = 0; i < 9; i++) { flaeche(gross(1.10 - i * .026), C(i < 5 ? heller(o.lippe, .12) : o.lippe, .22)); }
-    x.save(); x.beginPath(); gross(1.0).forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.clip(); fleck(0, mitte - .001, .0165, .0052, dunkler(o.lippe, .35, '#a01440'), .60); fleck(0, 1.5700, .0085, .0022, heller(o.lippe, .75), .60); fleck(.0040, 1.5822, .0032, .0012, heller(o.lippe, .7), .42); fleck(-.0040, 1.5822, .0032, .0012, heller(o.lippe, .7), .42);
-    x.strokeStyle = C(dunkler(o.lippe, .4), .10); x.lineWidth = .00022; for (let i = -12; i <= 12; i++) { x.beginPath(); x.moveTo(i * .0012, mitte); x.quadraticCurveTo(i * .00145, mitte - .006, i * .00125, mitte - .013); x.stroke(); } x.restore();
-    strich(kurve([[-.0196, 1.5795], [-.0110, 1.5784], [-.0035, 1.5781], [0, 1.5772], [.0035, 1.5781], [.0110, 1.5784], [.0196, 1.5795]], 50), .0027, C(dunkler(o.lippe, .7, '#3a0618'), .72), t => .35 + .65 * bauch(t)); beide(() => fleck(.0200, 1.5796, .0026, .0018, dunkler(o.haut, .5, '#8a2a48'), .42));
+    // ---- lips: small and full, colour strongest in the middle and fading to the edge, one calm point of gloss
+    { const o1 = .0038, u1 = .0066, OB = kurve([[-MW, MY + .0006], [-MW * .55, MY + o1 * .72], [-MW * .20, MY + o1 * 1.08], [0, MY + o1 * .74], [MW * .20, MY + o1 * 1.08], [MW * .55, MY + o1 * .72], [MW, MY + .0006]], 70), UB = kurve([[MW, MY + .0006], [MW * .62, MY - u1 * .66], [MW * .24, MY - u1 * 1.02], [0, MY - u1 * 1.05], [-MW * .24, MY - u1 * 1.02], [-MW * .62, MY - u1 * .66], [-MW, MY + .0006]], 70), G = k => OB.concat(UB).map(p => [p[0] * k, MY - .0012 + (p[1] - MY + .0012) * k]);
+      fleck(0, MY - u1 - .0026, .0085, .0022, zart, .36); for (let i = 0; i < 12; i++) { flaeche(G(1.13 - i * .030), C(i < 6 ? heller(o.lippe, .16) : o.lippe, .13 + i * .006)); }
+      x.save(); x.beginPath(); G(1.0).forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.clip(); fleck(0, MY - .0004, MW * .72, .0040, dunkler(o.lippe, .22, '#b0103c'), .66); fleck(0, MY - u1 * .56, MW * .42, .0014, '#ffffff', .72); fleck(MW * .20, MY + o1 * .72, MW * .13, .0007, '#ffffff', .50); fleck(-MW * .20, MY + o1 * .72, MW * .13, .0007, '#ffffff', .50); x.restore();
+      strich(kurve([[-MW * 1.04, MY + .0014], [-MW * .55, MY + .0001], [-MW * .18, MY + .0004], [0, MY - .0005], [MW * .18, MY + .0004], [MW * .55, MY + .0001], [MW * 1.04, MY + .0014]], 50), .0014, C(dunkler(o.lippe, .62, '#4a0820'), .80), t => .30 + .70 * bauch(t)); beide(() => fleck(MW * 1.06, MY + .0015, .0020, .0014, zart, .42)); }
 
     // ---- jewellery on the skin
     const F = o.schmuckF || '#ffffff', perle = (px, py, r, f = F) => { fleck(px, py, r * 1.9, r * 1.9, dunkler(o.haut, .5, '#602040'), .35); x.fillStyle = C(f, 1); x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); fleck(px - r * .25, py + r * .3, r * .7, r * .7, '#ffffff', 1); }, stern = (px, py, r, f = F, w = 0) => { x.save(); x.translate(px, py); x.rotate(w); x.fillStyle = C(f, 1); x.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, k = i % 2 ? .20 : i % 4 ? .42 : 1; x[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r * k, Math.cos(a) * r * k); } x.closePath(); x.fill(); x.restore(); fleck(px, py, r * .8, r * .8, '#ffffff', .8); };
-    beide(s => { if (o.schmuck === 'perlen') { [[.0300, 1.6278, .00055], [.0350, 1.6272, .0007], [.0400, 1.6282, .0009], [.0448, 1.6306, .0011], [.0490, 1.6343, .0009], [.0522, 1.6386, .0007]].forEach(p => perle(...p)); } if (o.schmuck === 'sterne') { stern(.0530, 1.6385, .0030); stern(.0490, 1.6325, .0020); stern(.0435, 1.6290, .0014); perle(.0558, 1.6430, .0006); perle(.0388, 1.6272, .0005); } if (o.schmuck === 'blatt') { for (const [a, b, r, w] of [[.0560, 1.6400, .0036, .5], [.0525, 1.6335, .0030, .1], [.0480, 1.6290, .0024, -.4]]) { x.save(); x.translate(a, b); x.rotate(w); x.fillStyle = C(F, .95); x.beginPath(); x.moveTo(0, r); x.quadraticCurveTo(r * .75, 0, 0, -r); x.quadraticCurveTo(-r * .75, 0, 0, r); x.fill(); x.restore(); } }
-        if (o.schmuck === 'kohl') { const L = kurve([...ob, [.0560, 1.6420], [.0660, 1.6428]]); strich(L, .0048, C('#140a10', 1), t => .45 + .55 * t * (t > .95 ? (1 - t) * 20 : 1)); strich(kurve([...un.slice(1), [.0540, 1.6402]]), .0022, C('#140a10', .95), t => .4 + .6 * t); if (s === 1) { fleck(.03, 1.6515, .016, .0035, F, .5); } else { fleck(.03, 1.6515, .016, .0035, F, .5); } } });
-    if (o.stirn === 'blume') { for (let i = 0; i < 5; i++) { const a = i * 1.2566; x.save(); x.translate(0, 1.6700); x.rotate(a); x.fillStyle = C(o.stirnF || '#c8203c', .95); x.beginPath(); x.moveTo(0, .0006); x.bezierCurveTo(.0024, .0018, .0018, .0050, 0, .0042); x.bezierCurveTo(-.0018, .0050, -.0024, .0018, 0, .0006); x.fill(); x.restore(); } perle(0, 1.6700, .0008, '#ffd98a'); }
+    beide(s => { const u = (f, d) => [mix(EI, EA, f), un[Math.round(Math.min(1, f) * 11)][1] - d]; if (o.schmuck === 'perlen') { [[.46, .0066, .0005], [.60, .0070, .0007], [.74, .0072, .0009], [.88, .0068, .0011], [1.0, .0058, .0009], [1.09, .0036, .0007]].forEach(([f, d, r]) => perle(...u(f, d), r)); } if (o.schmuck === 'sterne') { stern(EA + .0030, EY - .0075, .0032); stern(EA - .0035, EU + .0002, .0022); stern(EA - .0110, EU - .0036, .0015); perle(EA + .0068, EY - .0020, .0006); perle(EA - .0170, EU - .0050, .0005); } if (o.schmuck === 'blatt') { for (const [a, b, r, w] of [[EA + .0052, EY - .0050, .0032, .5], [EA + .0010, EY - .0105, .0027, .1], [EA - .0046, EY - .0145, .0021, -.4]]) { x.save(); x.translate(a, b); x.rotate(w); x.fillStyle = C(F, .95); x.beginPath(); x.moveTo(0, r); x.quadraticCurveTo(r * .75, 0, 0, -r); x.quadraticCurveTo(-r * .75, 0, 0, r); x.fill(); x.restore(); } }
+        if (o.schmuck === 'kohl') { const L = kurve([...hin(ob, 0, .0008), [EA + .0060, EY + .0004], [EA + .0135, EY + .0014]]); strich(L, .0046, C('#160a12', 1), t => .40 + .60 * t * (t > .95 ? (1 - t) * 20 : 1)); strich(kurve([...un.slice(2), [EA + .0050, EY - .0022]]), .0020, C('#160a12', .95), t => .30 + .70 * t); fleck(EM, EO + .0036, .016, .0032, F, .55); } });
+    if (o.stirn === 'blume') { for (let i = 0; i < 5; i++) { const a = i * 1.2566; x.save(); x.translate(0, 1.6790); x.rotate(a); x.fillStyle = C(o.stirnF || '#c8203c', .95); x.beginPath(); x.moveTo(0, .0006); x.bezierCurveTo(.0024, .0018, .0018, .0050, 0, .0042); x.bezierCurveTo(-.0018, .0050, -.0024, .0018, 0, .0006); x.fill(); x.restore(); } perle(0, 1.6790, .0008, '#ffd98a'); }
     x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 /** skin: soft terminator with a warm edge, gloss on lips and cheeks. u: tG face paint, uRand = distance to the garment (attribute 'frei') */
 export function machHaut(gemein) {
     const m = new THREE.MeshPhysicalMaterial({ color: '#f7d6c8', roughness: .50, sheen: .35, sheenRoughness: .5, sheenColor: '#ffd0c4', specularIntensity: .5, envMapIntensity: 1.35 });
-    const u = m.userData.u = { tG: { value: null }, uLid: { value: 0 }, uLach: { value: 0 }, uHand: { value: new THREE.Vector4(9, 0, 0, 0) }, uNagel: { value: new THREE.Color('#e89aa6') }, uWarm: { value: new THREE.Color(.80, .36, .30) }, ...gemein };
+    const u = m.userData.u = { tG: { value: null }, uLid: { value: 0 }, uLach: { value: 0 }, uHand: { value: new THREE.Vector4(9, 0, 0, 0) }, uNagel: { value: new THREE.Color('#e89aa6') }, uWarm: { value: new THREE.Color(.80, .36, .30) }, uSanft: { value: .66 }, uKR: { value: new THREE.Matrix3() }, ...gemein };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 kan; attribute vec3 mLid, mLach; attribute float frei; varying vec4 vK; varying float vFrei; uniform float uLid, uLach;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += mLid * uLid + mLach * uLach; vK = kan; vFrei = frei;');
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK; varying float vFrei; uniform sampler2D tG; uniform vec3 uWarm; float lippe = 0., gesicht = 0.;')
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 kan; attribute vec3 mLid, mLach; attribute float frei; varying vec4 vK; varying float vFrei, vSanft; uniform mat3 uKR; uniform float uLid, uLach, uSanft;').replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n{ // drawn-face light: the surface of the face is lit as if it were a smooth egg, so nose, lids and lips throw no hard shadows\n vec3 e = kan.xyz - vec3(0., 1.655, -.030); vec3 ek = normalize(vec3(e.x * 1.05, e.y * .62, e.z)); float w = smoothstep(.0, .070, kan.z) * smoothstep(1.548, 1.572, kan.y) * smoothstep(.082, .052, abs(kan.x)) * step(kan.w, -.5); objectNormal = normalize(mix(objectNormal, uKR * ek, w * uSanft)); vSanft = w; }`)
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += mLid * uLid + mLach * uLach; vK = kan; vFrei = frei;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK; varying float vFrei, vSanft; uniform sampler2D tG; uniform vec3 uWarm; float lippe = 0., gesicht = 0.;')
             .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vFrei < -.004) { discard; }')
             .replace('#include <color_fragment>', `{ vec2 g = (vK.xy - vec2(${X0}, ${Y0})) / ${FE}; gesicht = step(0., vK.z - .03) * step(abs(g.x - .5), .5) * step(abs(g.y - .5), .5); vec4 a = texture2D(tG, g, -.5); a.a *= gesicht * smoothstep(.045, .075, vK.z + .4 * max(0., .04 - abs(vK.x))); diffuseColor.rgb = mix(diffuseColor.rgb, a.rgb / max(a.a, 1e-3) * step(1e-3, a.a), clamp(a.a, 0., 1.));
-                lippe = gesicht * smoothstep(1.05, .85, length((vK.xy - vec2(0., 1.5755)) / vec2(.0195, .0105)));
+                lippe = gesicht * smoothstep(1.05, .85, length((vK.xy - vec2(0., 1.5826)) / vec2(.0165, .0085)));
                 float knoechel = smoothstep(.98, 1.25, vK.w); diffuseColor.rgb *= mix(vec3(1.), vec3(1., .90, .88), knoechel * .7); }`)
-            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .27, lippe);')
+            .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\([^;]*\)) : 1\.0;/g, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix($1, 1.0, vSanft * .80) : 1.0;'))
+            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, .62, vSanft), .24, lippe);')
             .replace('#include <aomap_fragment>', `{ float rk = smoothstep(.45, .88, 1. - abs(dot(normal, normalize(vViewPosition)))); vec3 zu = vec3(0.);
                 #pragma unroll_loop_start
                 for (int i = 1; i < 3; i++) { zu += saturate(dot(normal, directionalLights[i].direction)) * directionalLights[i].color; }
                 #pragma unroll_loop_end
                 reflectedLight.directDiffuse -= zu * BRDF_Lambert(material.diffuseColor) * (1. - rk) * .92; }
                 { vec3 Ls = directionalLights[0].direction; float nl = dot(normal, Ls), w = saturate((nl + .45) / 1.45); vec3 q = directionalLights[0].color; reflectedLight.directDiffuse += diffuseColor.rgb * uWarm * (w * w - saturate(nl) * .72) * .10 * q;
-                reflectedLight.indirectDiffuse += diffuseColor.rgb * mix(vec3(1.), q / max(.5, max(q.r, max(q.g, q.b))), .5) * .17; float hals = smoothstep(1.545, 1.505, vK.y) * smoothstep(1.40, 1.50, vK.y) * smoothstep(.07, .0, abs(vK.x)) * step(vK.w, -.5); reflectedLight.indirectDiffuse *= 1. - .42 * hals; reflectedLight.directSpecular *= .8; float kante = smoothstep(.0, .012, vFrei); reflectedLight.indirectDiffuse *= mix(.62, 1., kante); reflectedLight.directDiffuse *= mix(.80, 1., kante); }`); };
+                reflectedLight.indirectDiffuse += diffuseColor.rgb * mix(vec3(1.), q / max(.5, max(q.r, max(q.g, q.b))), .5) * .17; reflectedLight.indirectDiffuse += diffuseColor.rgb * vSanft * q * .055; { float ra = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., .42, .40) * ra * vSanft * .16; } float hals = smoothstep(1.558, 1.515, vK.y) * smoothstep(1.40, 1.50, vK.y) * smoothstep(.07, .0, abs(vK.x)) * step(vK.w, -.5); reflectedLight.indirectDiffuse *= 1. - .42 * hals; reflectedLight.directSpecular *= .8; float kante = smoothstep(.0, .012, vFrei); reflectedLight.indirectDiffuse *= mix(.62, 1., kante); reflectedLight.directDiffuse *= mix(.80, 1., kante); }`); };
     m.customProgramCacheKey = () => 'haut'; return m;
 }
 
@@ -92,14 +92,16 @@ export function baueAugen(f, gemein) {
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nattribute vec3 lokal; varying vec3 vL, vN, vV; void main() {\n#include <skinbase_vertex>\nvec3 transformed = position;\n#include <skinning_vertex>\nvec4 p = modelViewMatrix * vec4(transformed, 1.); vL = lokal; vec3 n = mat3(boneMatX) * normal; vN = normalize(normalMatrix * n); vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
         fragmentShader: `precision highp float; varying vec3 vL, vN, vV; uniform vec3 uD, uM, uH; uniform vec2 uBlick; uniform float uHelle, uZeit, uUmriss;
             float h1(float n) { return fract(sin(n) * 43758.5453); } float w1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
-            void main() { vec2 p = vL.xy - uBlick; float r = length(p) / .60, a = atan(p.y, p.x), px = fwidth(r);
-                vec3 weiss = vec3(.74, .70, .75) * mix(.45, 1., smoothstep(.55, .0, vL.y + .12)) * mix(.62, 1., smoothstep(1.0, .45, abs(vL.x))); weiss = mix(weiss, vec3(.90, .62, .62), smoothstep(.72, 1.0, abs(vL.x)) * .35);
-                float faser = .55 * w1(a * 22. + 40.) + .45 * w1(a * 47. + 9.), strahl = mix(.72, 1.25, faser * smoothstep(.25, .6, r));
-                float unten = smoothstep(.75, -.95, p.y / .60); vec3 iris = mix(uD * .8, uM, smoothstep(.0, .62, unten)) * strahl; iris = mix(iris, uH, smoothstep(.42, 1., unten) * smoothstep(.98, .60, r) * smoothstep(.30, .55, r) * .85 * mix(.7, 1.2, faser));
-                iris += uH * exp(-pow((r - .52) / .10, 2.)) * .18 * faser; iris *= mix(1., .16, smoothstep(.80, .97, r)); iris = mix(uD * .10, iris, smoothstep(.34 - px, .42 + px, r + .02 * faser));
-                vec3 c = mix(weiss, iris, smoothstep(1.02, .96 - px, r)); c *= mix(.34, 1., smoothstep(.40, .04, vL.y - .06 * abs(vL.x)));                        // shadow of upper lid and lashes
-                vec2 g1 = p - vec2(-.19, .17), g2 = p - vec2(.20, -.24), g3 = p - vec2(-.02, .28); float l1 = smoothstep(1.10, .80, length(g1 / vec2(.125, .155))), l2 = smoothstep(1.2, .6, length(g2 / vec2(.060, .060))), l3 = smoothstep(1.2, .5, length(g3 / vec2(.035, .045)));
-                c = mix(c, vec3(1.55), l1); c = mix(c, vec3(1.25), l2 * .85); c = mix(c, vec3(1.3), l3 * .8); float fr = pow(1. - max(0., dot(normalize(vV), normalize(vN))), 4.); c += fr * .10; gl_FragColor = vec4(c * uHelle, 1.); if (uUmriss > .5) { gl_FragColor = vec4(.5, .5, clamp(dot(c, vec3(.33)), 0., 1.), .93); } }` });
+            void main() { vec2 p = vL.xy - uBlick; p.y *= .94; float r = length(p) / .69, a = atan(p.y, p.x), px = fwidth(r);
+                vec3 weiss = vec3(.83, .80, .86) * mix(.55, 1., smoothstep(.50, -.05, vL.y)) * mix(.74, 1., smoothstep(1.0, .55, abs(vL.x)));
+                float faser = .55 * w1(a * 20. + 40.) + .45 * w1(a * 43. + 9.), un = clamp(.5 - p.y * .78, 0., 1.);
+                vec3 iris = mix(uD * .55, uM, smoothstep(.10, .62, un)); iris = mix(iris, mix(uM, uH, .75), smoothstep(.50, 1., un) * .85); iris *= mix(.86, 1.18, faser * smoothstep(.2, .7, r));
+                iris += uH * exp(-pow((r - .56) / .09, 2.)) * .30 * smoothstep(.25, .9, un); iris += uH * pow(max(0., 1. - length((p - vec2(.02, -.36)) / vec2(.36, .20))), 1.4) * .85;          // light collects below
+                iris = mix(uD * .16, iris, smoothstep(.36 - px, .46 + px, r + .02 * faser)); iris *= mix(1., .20, smoothstep(.82, .98, r));
+                vec3 c = mix(weiss, iris, smoothstep(1.02 + px, .97 - px, r)); c *= mix(.42, 1., smoothstep(.50, .02, vL.y - .05 * abs(vL.x)));                        // shadow of the upper lid
+                float l1 = smoothstep(1.08, .86, length((p - vec2(-.20, .13)) / vec2(.150, .180))), l2 = smoothstep(1.15, .7, length((p - vec2(.23, -.25)) / vec2(.075, .085))), l3 = smoothstep(1.2, .6, length((p - vec2(-.02, .10)) / vec2(.040, .045))), l4 = smoothstep(1.2, .6, length((p - vec2(-.06, -.40)) / vec2(.034, .034)));
+                vec2 s = abs(p - vec2(.23, -.25)); float st = max(0., 1. - pow(s.x * s.y * 900., .5) - length(s) * 5.); c = mix(c, vec3(1.7), l1); c = mix(c, vec3(1.45), max(l2 * .9, st * .5)); c = mix(c, vec3(1.4), l3 * .85); c = mix(c, vec3(1.2), l4 * .7);
+                float fr = pow(1. - max(0., dot(normalize(vV), normalize(vN))), 4.); c += fr * .08; gl_FragColor = vec4(c * uHelle, 1.); if (uUmriss > .5) { gl_FragColor = vec4(.5, .5, clamp(dot(c, vec3(.33)), 0., 1.), .93); } }` });
     mat.name = 'auge'; const teile = [], p = [], n = [], l = [], I = [];
     f.augen.forEach(A => { const g = new THREE.SphereGeometry(1, 40, 28, 0, Math.PI, .5, 2.14), q = g.attributes.position, n0 = p.length / 3; for (let i = 0; i < q.count; i++) { const a = new THREE.Vector3(q.getX(i), q.getY(i), q.getZ(i)); l.push(a.x * 1.0, a.y, a.z); const w = new THREE.Vector3(...A.m).addScaledVector(f.kX, a.x * A.b).addScaledVector(f.kY, a.y * A.b).addScaledVector(f.kZ, a.z * A.r), N = new THREE.Vector3().addScaledVector(f.kX, a.x).addScaledVector(f.kY, a.y).addScaledVector(f.kZ, a.z); p.push(w.x, w.y, w.z); n.push(N.x, N.y, N.z); } for (const i of g.index.array) { I.push(n0 + i); } g.dispose(); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('lokal', new THREE.Float32BufferAttribute(l, 3)); g.setIndex(I); const s = f.netz(g, mat, 4); s.name = 'augen'; return { netz: s, u };

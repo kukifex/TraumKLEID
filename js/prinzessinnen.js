@@ -2,7 +2,7 @@
 export const BEREICHE = { mieder: 'Oberteil', rock: 'Rock', unterrock: 'Unterrock', aermel: 'Ärmel', schulter: 'Schultern', guertel: 'Gürtel', borte: 'Borte', umhang: 'Umhang', handschuh: 'Handschuhe', schuhe: 'Schuhe', krone: 'Kopfschmuck', schmuck: 'Schmuck', haar: 'Haar', gesicht: 'Gesicht' };
 
 /* petticoat shapes: radius by height */
-const REIF = {
+export const REIF = {
     ball: [[0, .43], [.25, .39], [.5, .325], [.7, .26], [.85, .205], [.95, .17], [1.03, .135], [1.12, .10]], weit: [[0, .56], [.25, .52], [.5, .44], [.7, .36], [.85, .28], [.95, .22], [1.03, .16], [1.12, .10]],
     glocke: [[0, .52], [.3, .49], [.55, .43], [.72, .36], [.86, .28], [.97, .20], [1.05, .14], [1.12, .10]], a: [[0, .33], [.3, .27], [.6, .20], [.85, .15], [1.0, .12], [1.12, .09]], meer: [[0, .37], [.12, .30], [.26, .19], [.38, .135], [.5, .12], [1.12, .08]],
     schmal: [[0, .20], [.4, .15], [.8, .12], [1.12, .08]], empire: [[0, .32], [.4, .24], [.8, .165], [1.1, .125], [1.25, .10]], huefte: [[0, .34], [.3, .32], [.6, .29], [.8, .25], [.92, .20], [1.02, .14], [1.12, .10]]
@@ -13,7 +13,7 @@ const k = (stoff, f1, f2, mehr) => ({ stoff, f1, f2: f2 || f1, ...mehr }), mu = 
 export const PRINZESSINNEN = {
     schneewittchen: {
         name: 'Schneewittchen', gruppe: 'Märchen', satz: 'Winterwald, dunkler Samt und Pelz.', welt: 'winterwald', licht: 'morgen', klang: 'eis', haut: '#fce6de', wange: '#f0808e', auge: ['#1a1210', '#6a3e2a', '#e0a878'], blick: [.04, -.05], schmuckG: '',
-        haar: { typ: 'halb', lang: .58, welle: 1.1, dichte: 11, saat: 3, scheitel: -.012, zoepfe: [{ art: 'kranz', y: .108, kipp: .010, dick: .011, hub: .024 }] },
+        haar: { typ: 'halb', lang: .58, welle: 1.1, dichte: 11, saat: 3, scheitel: -.010, pony: { lang: .016, seit: .25 }, zoepfe: [{ art: 'kranz', y: .108, kipp: .010, dick: .011, hub: .024 }] },
         schnitte: [
             { name: 'Winterkönigin', aus: 'boot', reif: REIF.glocke, unten: { falten: 18, tiefe: .05, weite: 1.35 }, oben: { oeff: .42, plus: .034, falten: 20, weite: 1.3, schleppe: .55 }, aermel: { typ: 'eng', bis: .98 }, umhang: { lang: 1.9, hoch: 1.40 }, gurt: { hoch: .034 } },
             { name: 'Apfelblüte', aus: 'herz', reif: REIF.ball, unten: { falten: 20, tiefe: .06, weite: 1.3 }, aermel: { typ: 'puff', von: -.05, bis: .36, weit: .050 }, gurt: { hoch: .055, falten: 2, schleife: 1 } },
@@ -23,7 +23,7 @@ export const PRINZESSINNEN = {
     },
     dornroeschen: {
         name: 'Dornröschen', gruppe: 'Märchen', satz: 'Rosenhof, Spitze und ein langer Schlaf.', welt: 'rosenhof', licht: 'gold', klang: 'rose', haut: '#f9ddcc', wange: '#f08890', auge: ['#1c3020', '#4c8a58', '#d4f0b0'], blick: [-.05, -.10], lid: .30, schmuckG: 'blatt', schmuckF: '#ff9cb0',
-        haar: { typ: 'offen', lang: .74, welle: 1.0, dichte: 8, saat: 11, vorn: [.40, .40], vornLang: .46, scheitel: 0 },
+        haar: { typ: 'offen', lang: .74, welle: 1.0, dichte: 8, saat: 11, vorn: [.40, .40], vornLang: .46, scheitel: 0, pony: { lang: .010, seit: -.2 } },
         schnitte: [
             { name: 'Rosenhecke', aus: 'schulterfrei', reif: REIF.ball, unten: { falten: 18, tiefe: .056 }, oben: { oeff: .46, falten: 22 }, aermel: { typ: 'tuch', tuch: true, ab: .30, lang: .46, spitz: .20 }, band: { hoch: .058 }, gurt: { hoch: .030 } },
             { name: 'Morgentau', aus: 'traeger', taille: 1.215, spitz: 0, reif: REIF.empire, unten: { falten: 24, tiefe: .038, weite: 1.0, schleppe: .4 }, gurt: { hoch: .040, falten: 2, schleife: 1 }, umhang: { hoch: 1.39, lang: 1.7, breit: .8 } },
@@ -83,7 +83,7 @@ export const PRINZESSINNEN = {
     },
     wu: {
         name: 'Kaiserin Wu', gruppe: 'Geschichte', satz: 'Päonien, Schärpen und Seide aus Luoyang.', welt: 'paeonien', licht: 'gold', klang: 'garten', haut: '#f8dcc6', wange: '#f07a78', auge: ['#1c0c08', '#5c2c1c', '#d89468'], blick: [0, -.02], schmuckG: 'perlen', schmuckF: '#ffd890', stirn: 'blume', stirnF: '#d8283c',
-        haar: { typ: 'hoch', ziel: [0, .205, -.02], knoten: [{ ort: [0, .262, -.022], r: .058, ring: true, achse: [0, 0, 1], dreh: 3.2, breite: .24, n: 46 }, { ort: [0, .205, -.03], r: .044, dreh: 3 }], strahnen: 0, kamm: { bausch: .020, vornBausch: 1.4, flaum: 8 }, saat: 8 }, krone: { y: .150 },
+        haar: { typ: 'hoch', ziel: [0, .205, -.02], knoten: [{ ort: [0, .262, -.022], r: .058, ring: true, achse: [0, 0, 1], dreh: 3.2, breite: .24, n: 46 }, { ort: [0, .205, -.03], r: .044, dreh: 3 }], strahnen: 3, strahnLang: .15, kamm: { bausch: .018, vornBausch: 1.3 }, saat: 8 }, krone: { y: .150 },
         schnitte: [
             { name: 'Päonienkaiserin', aus: 'wickel', taille: 1.235, spitz: 0, reif: REIF.empire, unten: { falten: 24, tiefe: .040, weite: 1.1, schleppe: .3 }, oben: { oeff: .62, plus: .024, falten: 14, tiefe: .05, weite: .9, schleppe: 1.0 }, aermel: { typ: 'eng', bis: .55, tuch: true, ab: .60, lang: .60, spitz: .06, weite: 1.6 }, gurt: { hoch: .046 }, kragen: { typ: 'wickel', breit: .030 } },
             { name: 'Seidenstraße', aus: 'wickel', taille: 1.215, spitz: 0, reif: REIF.a, unten: { falten: 30, tiefe: .036, weite: 1.05 }, aermel: { typ: 'eng', bis: .98 }, umhang: { lang: 1.5, hoch: 1.37, breit: 1.05 }, gurt: { hoch: .036 }, kragen: { typ: 'wickel', breit: .026 } },
@@ -93,7 +93,7 @@ export const PRINZESSINNEN = {
     },
     marie: {
         name: 'Marie Antoinette', gruppe: 'Geschichte', satz: 'Rokoko, Schleifen und hohe Locken.', welt: 'rokoko', licht: 'morgen', klang: 'salon', haut: '#fbe4da', wange: '#f47c8c', auge: ['#1c2c48', '#5080b8', '#d8f0ff'], blick: [-.05, 0], lach: .28, schmuckG: '',
-        haar: { typ: 'turm', turm: { hoch: .095, r: .094 }, strahnen: 0, locken: [{ n: 3, von: 1.75, bis: 2.5, y: .02, lang: .15, r: .013, beide: true, breit: 1.3 }, { n: 2, von: 2.7, bis: 2.95, y: -.01, lang: .26, r: .013, beide: true, breit: 1.3 }], saat: 6 }, krone: { y: .140 },
+        haar: { typ: 'turm', turm: { hoch: .095, r: .090 }, strahnen: 3, strahnLang: .12, locken: [{ n: 3, von: 1.75, bis: 2.5, y: .02, lang: .15, r: .013, beide: true, breit: 1.3 }, { n: 2, von: 2.7, bis: 2.95, y: -.01, lang: .26, r: .013, beide: true, breit: 1.3 }], saat: 6 }, krone: { y: .140 },
         schnitte: [
             { name: 'Hofball', aus: 'karree', reif: REIF.huefte, spitz: .07, breit: .95, breitBis: .98, unten: { falten: 18, tiefe: .040, weite: 1.7 }, oben: { oeff: .52, plus: .032, falten: 18, tiefe: .05, weite: 1.75, schleppe: .7 }, aermel: { typ: 'eng', bis: .52, tuch: true, ab: .50, lang: .20, spitz: .08, weite: 1.6 }, gurt: { hoch: .020 } },
             { name: 'Trianon', aus: 'rund', taille: 1.150, spitz: 0, reif: REIF.a, unten: { falten: 30, tiefe: .05, weite: 1.25, schleppe: .2 }, aermel: { typ: 'schlitz', bis: .56, puffe: 3 }, gurt: { hoch: .070, falten: 3, schleife: 1 } },
@@ -102,8 +102,8 @@ export const PRINZESSINNEN = {
         start: { mieder: k('satin', '#a8d8d4', '#88c0c4', mu('rosenranke', '#f490a4', 1, 0)), rock: k('satin', '#b4e0dc', '#84bcc4', mu('rosenranke', '#f490a4', 1.8, 0)), unterrock: k('satin', '#fff0e8', '#ffd0cc', mu('rosen', '#f4a0ac', 1.6)), aermel: k('spitze', '#ffffff', '#fff0e8'), schulter: k('satin', '#ffd8d8'), guertel: k('satin', '#f8a4b4'), borte: { art: 'rosen', kante: 'ruesche', f1: '#f8d890', f2: '#fff4f0' }, umhang: k('spitze', '#ffffff', '#ffe4e0'), handschuh: k('spitze', '#ffffff'), schuhe: k('satin', '#f8a4b4'), krone: { art: 'federn', f1: '#f8d890', f2: '#a4ecf4', f3: '#ffb4c0', f4: '#8ab890' }, schmuck: { art: 'band', f1: '#f8d890', f2: '#a4ecf4', f3: '#f890a4' }, haar: { f1: '#ece0dc', f2: '#fff8f4' }, gesicht: { f1: '#e85470', f2: '#c4a0c4' } }
     },
     sisi: {
-        name: 'Sisi', gruppe: 'Geschichte', satz: 'Sterne im Haar und auf Tüll.', welt: 'kaiserball', licht: 'laternen', klang: 'walzer', haut: '#fae0d2', wange: '#ee8480', auge: ['#20140c', '#6c4828', '#e4b884'], blick: [-.10, .02], schmuckG: '',
-        haar: { typ: 'zurueck', ziel: [0, .040, -.105], scheitel: 0, zoepfe: [{ art: 'schlaufe', dick: .015, hub: .024 }, { art: 'kranz', y: .118, kipp: -.004, dick: .014, hub: .022 }, { art: 'hinten', y: .02, lang: .62, dick: .026 }], strahnen: 0, kamm: { bausch: .017 }, saat: 2 },
+        phi: -.40, name: 'Sisi', gruppe: 'Geschichte', satz: 'Sterne im Haar und auf Tüll.', welt: 'kaiserball', licht: 'laternen', klang: 'walzer', haut: '#fae0d2', wange: '#ee8480', auge: ['#20140c', '#6c4828', '#e4b884'], blick: [-.10, .02], schmuckG: '',
+        haar: { typ: 'zurueck', ziel: [0, .040, -.105], scheitel: 0, zoepfe: [{ art: 'kranz', y: .128, kipp: -.010, dick: .015, hub: .022 }, { art: 'hinten', y: .04, lang: .66, dick: .027 }], strahnen: 3, strahnLang: .13, kamm: { bausch: .015 }, saat: 2 },
         schnitte: [
             { name: 'Sternenball', aus: 'schulterfrei', reif: REIF.weit, hinten: .10, spitz: .06, unten: { falten: 22, tiefe: .062, weite: 1.7, schleppe: .75 }, band: { hoch: .070, falten: 5 }, gurt: { hoch: .022 } },
             { name: 'Ungarische Krönung', aus: 'karree', reif: REIF.glocke, spitz: .07, unten: { falten: 20, tiefe: .056, weite: 1.6, schleppe: .3 }, oben: { oeff: 1.25, plus: .026, falten: 12, weite: .8, schleppe: 1.1 }, aermel: { typ: 'puff', von: -.12, bis: .34, weit: .046 }, gurt: { hoch: .030 } },

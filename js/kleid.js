@@ -18,10 +18,12 @@ export const AUSSCHNITT = {
     hoch: { v: [[0, 1.525], [.04, 1.53], [.2, 1.60]], h: [[0, 1.535], [.2, 1.60]], arm: .0 },
     neckholder: { v: [[0, 1.525], [.035, 1.53], [.05, 1.49], [.09, 1.42], [.13, 1.355], [.2, 1.33]], h: [[0, 1.30], [.2, 1.33]], arm: -.10 },
     wickel: { v: [[0, 1.335], [.03, 1.385], [.06, 1.45], [.08, 1.62], [.2, 1.62]], h: [[0, 1.475], [.05, 1.50], [.08, 1.62], [.2, 1.62]], arm: .0 },
+    einseitig: { schief: [[-.2, 1.335], [-.11, 1.343], [-.04, 1.360], [.03, 1.405], [.075, 1.50], [.095, 1.62], [.2, 1.62]], arm: -.05 }, tropfen: { v: [[0, 1.425], [.04, 1.435], [.075, 1.475], [.09, 1.62], [.2, 1.62]], h: [[0, 1.46], [.085, 1.62], [.2, 1.62]], arm: .0, loch: [1.368, .021, .030] },
+    koenigin: { v: [[0, 1.322], [.04, 1.350], [.082, 1.372], [.094, 1.44], [.104, 1.62], [.2, 1.62]], h: [[0, 1.53], [.06, 1.54], [.2, 1.62]], arm: .0 },
     traeger: { v: [[0, 1.325], [.05, 1.345], [.085, 1.36], [.098, 1.62], [.132, 1.62], [.145, 1.40], [.2, 1.34]], h: [[0, 1.30], [.08, 1.32], [.098, 1.62], [.132, 1.62], [.145, 1.42], [.2, 1.34]], arm: -.08 }
 };
 const vorn = z => g01(-.030, .035, z);
-export const rumpf = a => (x, y, z, arm) => { const w = vorn(z), X = Math.abs(x), H = zug(a.v, X) * w + zug(a.h, X) * (1 - w); return Math.min((H - y) * .92, ((a.arm || 0) - arm) * ARM); };
+export const rumpf = a => (x, y, z, arm) => { if (a.schief) { return Math.min((zug(a.schief, x) - y) * .85, ((a.arm || 0) - arm) * ARM); } const w = vorn(z), X = Math.abs(x), H = zug(a.v, X) * w + zug(a.h, X) * (1 - w); return Math.min((H - y) * .92, ((a.arm || 0) - arm) * ARM); };
 export const aermelFeld = (von, bis) => (x, y, z, arm) => Math.min((arm - von) * ARM, (bis - arm) * ARM);
 const oder = (a, b) => (...k) => Math.max(a(...k), b(...k));
 
@@ -29,7 +31,7 @@ const oder = (a, b) => (...k) => Math.max(a(...k), b(...k));
 export function lagen(S) {
     const A = { ...AUSSCHNITT[S.aus || 'herz'], ...(S.ausPlus || {}) }, L = [], T = S.taille || 1.105, E = S.aermel || {}, spitz = S.spitz === undefined ? .05 : S.spitz;
     const unten = (x, y, z) => { const c = z / (Math.hypot(x, z) || 1); return y - (T - spitz * Math.pow(Math.max(0, c), 6) + (S.taillenHinten || 0) * Math.max(0, -c) - .022); };
-    const R = rumpf(A); let mieder = (...k) => Math.min(R(...k), unten(...k)); if (S.schluessel) { const [cy, rx, ry] = S.schluessel, m0 = mieder; mieder = (x, y, z, a) => z > 0 ? Math.min(m0(x, y, z, a), (Math.hypot(x / rx, (y - cy) / ry) - 1) * Math.min(rx, ry)) : m0(x, y, z, a); }
+    const R = rumpf(A); let mieder = (...k) => Math.min(R(...k), unten(...k)); if (S.schluessel || A.loch) { const [cy, rx, ry] = S.schluessel || A.loch, m0 = mieder; mieder = (x, y, z, a) => z > 0 ? Math.min(m0(x, y, z, a), (Math.hypot(x / rx, (y - cy) / ry) - 1) * Math.min(rx, ry)) : m0(x, y, z, a); }
     L.push({ art: 'mieder', feld: mieder, hub: (x, y, z, a) => .0042 + .0030 * g01(.0, .06, unten(x, y, z)) * 0 });
     if (E.typ && E.typ !== 'tuch') {
         const von = E.von === undefined ? -.34 : E.von, bis = E.bis === undefined ? .96 : E.bis; let hub = () => .0052;
@@ -46,7 +48,7 @@ export function lagen(S) {
         if (k.typ === 'rund') { const n = k.breit || .10; L.push({ art: 'schulter', feld: (x, y, z, a) => { const r = Math.hypot(x, (y - 1.50) * 1.0, z * .75 + .0); return a > .05 ? -.02 : Math.min(n + .055 - r, y - 1.30, 1.505 - y); }, hub: () => .0090 }); }
         if (k.typ === 'wickel') { const b = k.breit || .032; L.push({ art: 'schulter', feld: (x, y, z, a) => Math.min(R(x, y, z, a) + .003, b - R(x, y, z, a), y - T + .02), hub: () => .0085 }); } }
     if (S.gurt) { const h = S.gurt.hoch || .05, d = S.gurt.tief || 0; L.push({ art: 'guertel', feld: (x, y, z, a) => { if (a > -.5) { return -1; } const c = z / (Math.hypot(x, z) || 1); return h * .5 - Math.abs(unten(x, y, z) - .022 - d - h * .28 + (S.gurt.spitz || 0) * Math.pow(Math.max(0, c), 5)); }, hub: (x, y, z) => .0100 + (S.gurt.falten ? .0030 * Math.abs(Math.sin((unten(x, y, z)) * 3.1416 / h * S.gurt.falten)) : 0) }); }
-    if (S.handschuh) { L.push({ art: 'handschuh', haut: true, feld: (x, y, z, a) => (a - S.handschuh) * ARM, hub: () => .0009 }); }
+    if (S.handschuh) { L.push({ art: 'handschuh', haut: true, feld: (x, y, z, a) => (a - S.handschuh) * ARM, hub: () => .0021 }); }
     return L;
 }
 
@@ -56,9 +58,11 @@ export function baueLage(f, l) {
     for (let i = 0; i < n; i++) { const x = k[i * 4], y = k[i * 4 + 1], z = k[i * 4 + 2], a = k[i * 4 + 3]; let w; if (a > -.30) { const s = Math.sign(x) || 1, dx = Math.abs(x) - (.164 + Math.max(0, a) * .35), dy = y - (1.387 - Math.max(0, a) * .38); w = Math.atan2(z - .022 - Math.max(0, a - .5) * .3, dx * .73 + dy * .68); flach[i * 2] = (Math.abs(w) * .045 + .3) * s; flach[i * 2 + 1] = a * ARM; } else { w = Math.atan2(x, z); flach[i * 2] = w * .115; flach[i * 2 + 1] = y - 1.1; }
         frei[i] = l.feld(x, y, z, a); const h = frei[i] > -.05 ? l.hub(x, y, z, a, w) * (l.art === 'mieder' ? 1 : .35 + .65 * g01(-.004, .010, frei[i])) : 0; for (let c = 0; c < 3; c++) { p[i * 3 + c] += n0[i * 3 + c] * h; } }
     if (l.glatt) { const nb = Array.from({ length: n }, () => new Set()); for (let i = 0; i < ix0.length; i += 3) { const a = ix0[i], b = ix0[i + 1], c = ix0[i + 2]; if (frei[a] > -.02) { nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); } } for (let r = 0; r < 14; r++) { const v = p.slice(); for (let i = 0; i < n; i++) { if (nb[i].size < 4) { continue; } let x = 0, y = 0, z = 0; for (const j of nb[i]) { x += v[j * 3]; y += v[j * 3 + 1]; z += v[j * 3 + 2]; } const m = nb[i].size; p[i * 3] += (x / m - v[i * 3]) * .5; p[i * 3 + 1] += (y / m - v[i * 3 + 1]) * .5; p[i * 3 + 2] += (z / m - v[i * 3 + 2]) * .5; } } for (let i = 0; i < n * 3; i += 3) { if (p[i + 1] < .001) { p[i + 1] = .001; } } }
+    // shoes: the toes vanish in one smooth tip. Points in front of the instep are laid on a rounded cross-section, with the normal of that form
+    const rundN = l.spitze ? new Map() : null; if (rundN) { for (let i = 0; i < n; i++) { const y = k[i * 4 + 1], z = k[i * 4 + 2], s = Math.sign(k[i * 4]) || 1; if (z < .052 || y > .10 || k[i * 4 + 3] > -.5) { continue; } const m = g01(.052, .094, z), u = Math.max(0, Math.min(1, (z - .085) / .118)), cx = .181 - .006 * u, b = .0445 * Math.pow(Math.max(0, 1 - Math.pow(u, 2.6)), .62) + .004, h = .066 - .040 * Math.pow(Math.max(0, Math.min(1, (z - .05) / .15)), .75), cy = h * .42, wi = Math.atan2((y - cy) / h, (Math.abs(k[i * 4]) - cx) / (b * 2)), c = Math.cos(wi), q2 = Math.sin(wi), e = .78, X = cx + b * Math.sign(c) * Math.pow(Math.abs(c), e), Y = q2 > 0 ? cy + (h - cy) * Math.pow(q2, e) : cy * (1 - Math.pow(-q2, .45)) + .0012, Z = z + .010 * u; p[i * 3] += ((X * s - k[i * 4]) - (p[i * 3] - p0[i * 3])) * m; p[i * 3 + 1] += ((Y - y) - (p[i * 3 + 1] - p0[i * 3 + 1])) * m; p[i * 3 + 2] += (Z - z) * m; if (m > .5) { const N = new THREE.Vector3(c * s / b, q2 / h, .2 + 26 * u * u * u).normalize(); rundN.set(i, [N, m]); } } }
     // only triangles that are at least partly inside
     const I = []; for (let i = 0; i < ix0.length; i += 3) { const a = ix0[i], b = ix0[i + 1], c = ix0[i + 2]; if (frei[a] > 0 || frei[b] > 0 || frei[c] > 0) { I.push(a, b, c); } }
-    const g = new THREE.BufferGeometry(), ix = Uint32Array.from(I); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const N = normalen(p, ix); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('kan', q.attributes.kan); g.setAttribute('skinIndex', q.attributes.skinIndex); g.setAttribute('skinWeight', q.attributes.skinWeight); g.setAttribute('frei', new THREE.BufferAttribute(frei, 1)); g.setAttribute('flach', new THREE.BufferAttribute(flach, 2));
+    const g = new THREE.BufferGeometry(), ix = Uint32Array.from(I); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const N = normalen(p, ix); if (rundN) { for (const [i, [v, m]] of rundN) { const t = g01(.5, 1, m); N[i * 3] += (v.x - N[i * 3]) * t; N[i * 3 + 1] += (v.y - N[i * 3 + 1]) * t; N[i * 3 + 2] += (v.z - N[i * 3 + 2]) * t; } } g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('kan', q.attributes.kan); g.setAttribute('skinIndex', q.attributes.skinIndex); g.setAttribute('skinWeight', q.attributes.skinWeight); g.setAttribute('frei', new THREE.BufferAttribute(frei, 1)); g.setAttribute('flach', new THREE.BufferAttribute(flach, 2));
     const t = new Int8Array(n * 4); for (let i = 0; i < n; i++) { t[i * 4 + 1] = 127; t[i * 4 + 3] = 127; } g.setAttribute('tangent', new THREE.BufferAttribute(t, 4, true)); return g;
 }
 /** the zero line of a layer as chains of points: { p, n, aus (away from the cloth), si, sw } */

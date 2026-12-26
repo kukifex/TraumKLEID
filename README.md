@@ -1,6 +1,6 @@
 # TraumKLEID
 
-Ein ruhiges Spiel im Browser: 15 Prinzessinnen aus Märchen, Geschichte und Fantasie ankleiden, Farben und Stoffe fließen lassen und sie in ihrer Welt tanzen sehen. Dazu 24 Mandalas aus buntem Glas, die klingen.
+Kleider entwerfen im Browser: 15 Prinzessinnen aus Märchen, Geschichte und Fantasie, 90 fertige Kleider, eine Schneiderei für eigene Schnitte, 34 Stoffe, Zierde, Flügel und Zauber. Und dann alles über den Laufsteg schicken.
 
 - Läuft ganz auf dem Gerät, auch ohne Internet. Keine Werbung, kein Konto, keine Daten verlassen das Gerät.
 - Kleider, Stoffe, Welten, Bilder und Klänge sind selbst gemacht.

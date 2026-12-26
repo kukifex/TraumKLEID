@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="TraumKLEID">
     <meta name="theme-color" content="#141238">
-    <meta name="description" content="Kleider wie aus dem Märchen: gestalten, drehen, staunen.">
+    <meta name="description" content="Kleider wie aus dem Märchen: gestalten, anziehen, über den Laufsteg schicken.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
@@ -19,14 +19,18 @@
     <div id="buehne"></div>
 
     <section id="start" class="seite">
-        <div class="himmel" aria-hidden="true"></div>
-        <header><h1>Traum<span>KLEID</span></h1><p>Kleider wie aus dem Märchen</p></header>
-        <div class="tore">
-            <button type="button" class="tor gross" id="t-kleid"><img src="img/tor-kleid.webp" alt="" width="640" height="800"><span><b>Kleider</b>gestalten und tanzen lassen</span></button>
-            <button type="button" class="tor" id="t-mandala"><img src="img/tor-mandala.webp" alt="" width="480" height="600"><span><b>Mandalas</b>buntes Glas, das klingt</span></button>
-            <button type="button" class="tor" id="t-galerie"><img src="img/tor-galerie.webp" alt="" width="480" height="600"><span><b>Galerie</b>deine Werke</span></button>
+        <div id="held" aria-hidden="true"><img alt=""><img alt=""></div>
+        <div class="titel">
+            <h1>Traum<span>KLEID</span></h1>
+            <p>Entwirf Kleider wie aus dem Märchen</p>
+            <nav>
+                <button type="button" class="pille gold" id="t-kleid">Kleider gestalten</button>
+                <button type="button" class="pille glas" id="t-schau">Modenschau</button>
+                <button type="button" class="pille glas" id="t-galerie">Galerie</button>
+                <button type="button" class="pille faden" id="t-weiter" hidden>Weiter gestalten</button>
+            </nav>
         </div>
-        <div class="fuss"><button type="button" class="pille" id="t-weiter" hidden>Weiter gestalten</button><button type="button" class="rund" id="t-mehr" aria-label="Einstellungen"></button></div>
+        <button type="button" class="rund" id="t-mehr" aria-label="Einstellungen"></button>
     </section>
 
     <section id="wahl" class="seite rolle" hidden>
@@ -41,34 +45,29 @@
         <div id="werke"></div>
     </section>
 
-    <section id="mandalas" class="seite rolle" hidden>
+    <section id="schau" class="seite rolle" hidden>
         <div class="himmel" aria-hidden="true"></div>
-        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Mandalas</h2></div>
-        <div id="muster24"></div>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Modenschau</h2></div>
+        <div id="schauen"></div>
     </section>
-
-    <section id="glas" class="seite" hidden>
-        <div class="himmel" aria-hidden="true"></div>
-        <div id="scheibe"></div>
-        <aside id="gwerk">
-            <div class="kreis"><canvas id="grad" width="440" height="440" aria-label="Farbkreis"></canvas><i id="gpunkt"></i></div>
-            <label class="hell"><span>Helligkeit</span><input type="range" id="ghell" min="8" max="100" value="90"></label>
-            <div class="proben" id="gproben"></div>
-            <div class="nurz"><label class="schieb">Strich <input type="range" id="gbreit" min="3" max="34" value="11"></label><label class="schieb">Spiegel <input type="range" id="gzahl" min="3" max="24" value="10"></label></div>
-            <button type="button" class="schalter" id="gspiegel" aria-pressed="true">Alle gleichen Felder</button>
-            <button type="button" class="pille" id="gspiel">Spieluhr</button>
-        </aside>
-        <nav class="leiste" id="goben"><button type="button" class="rund" id="g-heim" aria-label="Zurück"></button><span class="luecke"></span><button type="button" class="rund" id="g-zurueck" aria-label="Rückgängig"></button><button type="button" class="rund" id="g-vor" aria-label="Wieder vor"></button><button type="button" class="rund" id="g-bild" aria-label="Bild und Druck"></button></nav>
-    </section>
+    <div id="schwarz" class="weg" hidden></div>
+    <div id="karte" role="status" hidden></div>
+    <button type="button" class="rund" id="lauf-zu" aria-label="Modenschau beenden" hidden></button><button type="button" class="rund" id="lauf-weiter" aria-label="Nächstes Kleid" hidden></button>
 
     <nav id="oben" class="blende leiste" hidden>
         <button type="button" class="rund" id="k-heim" aria-label="Zur Auswahl"></button><span id="titel"></span><span class="luecke"></span>
         <button type="button" class="rund" id="k-zurueck" aria-label="Rückgängig"></button><button type="button" class="rund" id="k-vor" aria-label="Wieder vor"></button><button type="button" class="rund" id="k-nah" aria-label="Nah heran"></button><button type="button" class="rund" id="k-herz" aria-label="In der Galerie speichern"></button><button type="button" class="rund" id="k-foto" aria-label="Bild und Druck"></button><button type="button" class="rund" id="k-mehr" aria-label="Einstellungen"></button>
     </nav>
     <aside id="werk" class="blende" hidden>
-        <div class="haupt" role="tablist"><button type="button" data-h="schnitt" role="tab"></button><button type="button" data-h="teil" role="tab"></button><button type="button" data-h="palette" role="tab"></button><button type="button" data-h="buehne" role="tab"></button></div>
+        <button type="button" id="griff" aria-label="Höhe ändern"></button>
+        <nav class="haupt" role="tablist" aria-label="Bereiche"></nav>
         <div id="inhalt"></div>
     </aside>
+    <section id="katalog" class="weg" hidden>
+        <div class="kopf"><button type="button" class="rund" id="katalog-zu" aria-label="Schließen"></button><h2>Kleiderschrank</h2></div>
+        <div id="katalogkopf"></div>
+        <div id="kleiderwand"></div>
+    </section>
     <button type="button" id="auftritt" class="blende" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></svg>Auftritt</button>
     <p id="hauch" class="blende weg" role="status"></p>
 

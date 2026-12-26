@@ -19,3 +19,4 @@ export const FRISUREN = {
 export const HAUTTOENE = ['#fde8e0', '#f8dccf', '#f4d2bc', '#e8bd9e', '#d3a07c', '#b98563', '#96634a', '#7c4d3a', '#5c382c'];
 export const KANTEN = { gold: 'Goldkante', perlen: 'Perlen', spitze: 'Spitze', ruesche: 'Rüschen', bluete: 'Blüten', blatt: 'Blätter', pelz: 'Pelz', keine: 'ohne' };
 export const HAUTSCHMUCK = { '': 'ohne', perlen: 'Perlen', sterne: 'Sterne', blatt: 'Blättchen', kohl: 'Kajal' };
+export const SCHUHE = { ballerina: 'Ballerina', riemen: 'Mit Riemchen', schnuerung: 'Bänder bis zur Wade', stiefelette: 'Stiefelette', stiefel: 'Stiefel', strumpf: 'Schuh und Strumpf' };

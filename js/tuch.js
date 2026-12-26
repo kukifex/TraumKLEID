@@ -55,7 +55,7 @@ export class Tuch {
     /* welt: { t, wind(x, y, z, t, out), finger: { x, y, z, vx, vy, vz, r } | null } */
     schritt(dt, teile, welt) {
         const { p, q, v, w, n, nu, nor, a, b, r, k } = this, h = dt / teile, g = -9.81 * h, wo = this._wo || (this._wo = [0, 0, 0]), m = a.length;
-        this.glaette(.42); this.halte(welt);
+        const ruhe = welt.ruhe || 0; this.glaette(.42 * (1 - .92 * ruhe)); this.halte(welt);
         this.normalen();
         // air: only the part along the normal pushes
         const f = welt.finger, L = this.luft * dt / this.masse;
@@ -65,7 +65,7 @@ export class Tuch {
             const s = ((wo[0] - v[e]) * nor[e] + (wo[1] - v[e + 1]) * nor[e + 1] + (wo[2] - v[e + 2]) * nor[e + 2]) * Math.min(.5, L);
             v[e] += nor[e] * s; v[e + 1] += nor[e + 1] * s; v[e + 2] += nor[e + 2] * s;
         }
-        const dampf = Math.exp(-(this.dampf || .8) * h);
+        const dampf = Math.exp(-((this.dampf || .8) + 7 * ruhe * ruhe) * h), still = .020 * ruhe * ruhe, vmax = 6 * (1 - ruhe) * (1 - ruhe) + .16, vm2 = vmax * vmax;
         for (let s = 0; s < teile; s++) {
             for (let c = nu; c < n; c++) { const e = c * 3; v[e] *= dampf; v[e + 1] = v[e + 1] * dampf + g; v[e + 2] *= dampf; q[e] = p[e]; q[e + 1] = p[e + 1]; q[e + 2] = p[e + 2]; p[e] += v[e] * h; p[e + 1] += v[e + 1] * h; p[e + 2] += v[e + 2] * h; }
             for (let c = 0; c < m; c++) {
@@ -78,7 +78,7 @@ export class Tuch {
             this.stoss(p, q, nu, n, welt, h);
             const ih = 1 / h; let vm = 0;
             for (let e = nu * 3; e < n * 3; e++) { v[e] = (p[e] - q[e]) * ih; }
-            for (let e = nu * 3; e < n * 3; e += 3) { vm = v[e] * v[e] + v[e + 1] * v[e + 1] + v[e + 2] * v[e + 2]; if (vm > 36) { vm = 6 / Math.sqrt(vm); v[e] *= vm; v[e + 1] *= vm; v[e + 2] *= vm; } }
+            for (let e = nu * 3; e < n * 3; e += 3) { vm = v[e] * v[e] + v[e + 1] * v[e + 1] + v[e + 2] * v[e + 2]; if (vm < still * still) { v[e] = v[e + 1] = v[e + 2] = 0; p[e] = q[e]; p[e + 1] = q[e + 1]; p[e + 2] = q[e + 2]; } else if (vm > vm2) { vm = vmax / Math.sqrt(vm); v[e] *= vm; v[e + 1] *= vm; v[e + 2] *= vm; if (ruhe > .5) { p[e] = q[e] + v[e] * h; p[e + 1] = q[e + 1] + v[e + 1] * h; p[e + 2] = q[e + 2] + v[e + 2] * h; } } }
         }
     }
 }
@@ -135,7 +135,7 @@ export function baueTuecher(o) {
         return T;
     };
     const U = S.unten, O = S.oben, lang = (S.taille || 1.105) - .02;
-    if (U) { const w = U.weite || 1.22; T.unten = rock({ nu: U.nu || 144, nv: 30, zu: true, r0: .22, weite: Math.PI * w, plus: 0, falten: U.falten || 17, tiefe: U.tiefe === undefined ? .056 : U.tiefe, ruhig: U.ruhig, fall: U.fall, winkel: u => (u - .5) * 2 * Math.PI, laenge: u => { const h = Math.abs(u - .5) * 2; return (U.lang || 1.0) * lang * (U.weg || 1.03) + (U.schleppe || 0) * glatt(.45, 1, 1 - h) * 0 + (U.schleppe || 0) * glatt(.40, 1, h); }, biege: .10, dampf: 1.6, luft: U.luft || 1.0,
+    if (U) { const w = U.weite || 1.22; T.unten = rock({ nu: U.nu || 144, nv: 30, zu: true, r0: .22, weite: Math.PI * w, plus: 0, falten: U.falten || 17, tiefe: U.tiefe === undefined ? .056 : U.tiefe, ruhig: U.ruhig, fall: U.fall, winkel: u => (u - .5) * 2 * Math.PI, laenge: u => { const h = Math.abs(u - .5) * 2; return (U.lang || 1.0) * lang * (U.weg || 1.03) * (1 - (U.vornKurz || 0) * (1 - glatt(.10, .62, h))) + (U.schleppe || 0) * glatt(.45, 1, 1 - h) * 0 + (U.schleppe || 0) * glatt(.40, 1, h); }, biege: .10, dampf: 1.6, luft: U.luft || 1.0,
         aussen: O && O.oeff < 1.5 ? (x, z, w) => { const fx = x * w.c - z * w.s, fz = x * w.s + z * w.c, t = Math.abs(Math.atan2(fx, fz)); return .035 + .5 * (1 - glatt(O.oeff - .04, O.oeff + .28, t)); } : null }); }
     if (O) { const OEFF = O.oeff || .34; T.oben = rock({ nu: O.nu || 176, nv: 40, zu: false, r0: .22, weite: Math.PI * (O.weite || 1.14), plus: O.plus || .038, falten: O.falten || 22, tiefe: O.tiefe === undefined ? .088 : O.tiefe, ruhig: O.ruhig, fall: O.fall, winkel: u => OEFF + u * (2 * Math.PI - 2 * OEFF),
         laenge: u => { const b = 1 - Math.abs(u - .5) * 2; return lang * (O.lang || 1.035) + (O.hinten === undefined ? .10 : O.hinten) * glatt(.04, .4, b) + (O.schleppe === undefined ? .78 : O.schleppe) * glatt(.32, 1, b); }, biege: .14, dampf: 1.4, luft: O.luft || 1.1 }); }

@@ -1,7 +1,7 @@
 {
     "name": "TraumKLEID",
     "short_name": "TraumKLEID",
-    "description": "Kleider wie aus dem Märchen: gestalten, drehen, staunen.",
+    "description": "Kleider wie aus dem Märchen: gestalten, anziehen, über den Laufsteg schicken.",
     "lang": "de",
     "start_url": "./",
     "scope": "./",
