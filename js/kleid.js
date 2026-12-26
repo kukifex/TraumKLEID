@@ -36,10 +36,10 @@ export function lagen(S) {
     if (E.typ && E.typ !== 'tuch') {
         const von = E.von === undefined ? -.34 : E.von, bis = E.bis === undefined ? .96 : E.bis; let hub = () => .0052;
         const s = a => Math.min(1, Math.max(0, (a - Math.max(von, -.12)) / (bis - Math.max(von, -.12))));
-        if (E.typ === 'puff') { const k = E.weit || .045, n = E.falten || 13; hub = (x, y, z, a, w) => { const t = s(a), h = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .55); return .005 + k * h * (.80 + .20 * Math.sin(w * n)) ; }; }
-        if (E.typ === 'keule') { const k = E.weit || .050, m = E.mitte || .28; hub = (x, y, z, a, w) => { const t = s(a), h = Math.pow(Math.sin(Math.PI * Math.min(1, t / m) * .5), .7) * (t < m ? 1 : Math.pow(1 - (t - m) / (1 - m), 2.2)); return .005 + k * h * (.86 + .14 * Math.sin(w * 11)); }; }
+        if (E.typ === 'puff') { const k = E.weit || .045, n = E.falten || 14, lang = bis - Math.max(von, -.12) > .6; hub = (x, y, z, a, w) => { const t = s(a), h = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .55) * (lang ? 1 - .74 * Math.exp(-(((t - .52) / .060) ** 2)) : 1); return .005 + k * h * (.72 + .28 * Math.sin(w * n + (lang && t > .52 ? 1.5 : 0))) ; }; }          // a long one is tied at the elbow
+        if (E.typ === 'keule') { const k = E.weit || .050, m = E.mitte || .44; hub = (x, y, z, a, w) => { const t = s(a), u = Math.min(1, t / m), h = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, .85))), .55), f = Math.sin(w * 12 + .8 * Math.sin(u * 3)); return .0052 + k * h * (.74 + .26 * f); }; }          // a gathered puff that ends clearly above the elbow, tight below: a long smooth swelling looks like muscle
         if (E.typ === 'trompete') { const k = E.weit || .05; hub = (x, y, z, a, w) => .0052 + k * Math.pow(s(a), 3.2) * (.85 + .15 * Math.sin(w * 7)); }
-        if (E.typ === 'schlitz') { hub = (x, y, z, a, w) => .006 + .016 * Math.pow(Math.abs(Math.sin(s(a) * Math.PI * (E.puffe || 4))), .6) * (.85 + .15 * Math.sin(w * 11)); }
+        if (E.typ === 'schlitz') { const m = E.puffe || 5; hub = (x, y, z, a, w) => { const u = s(a) * m, r = u - Math.floor(u), ring = Math.pow(Math.max(0, Math.sin(Math.PI * r)), .45), q = 1 - .10 * Math.floor(u); return .0050 + .0065 * q * ring; }; }          // slender, only slightly ribbed: bigger rings on this mesh look like a muscular arm
         L.push({ art: 'aermel', feld: aermelFeld(von, bis), hub });
     }
     if (S.band) { const b = S.band, h = b.hoch || .062, y0 = b.y || 1.352; // pleated band around the shoulders
