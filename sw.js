@@ -1,16 +1,16 @@
 /* TraumKLEID - sw.js: offline. Program files are stored at installation, a new version replaces them. Pictures, models and libraries (GROSS)
    have a checksum: they come after the start and stay until exactly that file changes.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '2.0.0';
-var STAND = '8a50ad037a';
+var VERSION = '2.0.1';
+var STAND = '3f85910be8';
 var KERN = 'traumkleid-' + VERSION + '-' + STAND;
 var LAGER = 'traumkleid-gross';
 var GROSS = {
     /* GROSS-ANFANG */
-    'img/app-180.png': '0125762d',
-    'img/app-192.png': '1da70821',
-    'img/app-512.png': '2cde2ead',
-    'img/app-maske-512.png': '17db9cde',
+    'img/app-180.png': '251e6739',
+    'img/app-192.png': '4d884b90',
+    'img/app-512.png': '89c19b2b',
+    'img/app-maske-512.png': '468a6282',
     'img/dame/aschenputtel.webp': '90503ff3',
     'img/dame/dornroeschen.webp': '5c2a1b6e',
     'img/dame/herbst.webp': '0ee17e0a',
