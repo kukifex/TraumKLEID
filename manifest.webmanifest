@@ -1,13 +1,13 @@
 {
     "name": "TraumKLEID",
     "short_name": "TraumKLEID",
-    "description": "Kleider wie aus dem Märchen: gestalten, anziehen, über den Laufsteg schicken.",
+    "description": "Kleider wie aus dem Märchen: gestalten, stylen, auf dem Laufsteg gewinnen und fotografieren.",
     "lang": "de",
     "start_url": "./",
     "scope": "./",
     "display": "fullscreen",
-    "background_color": "#141238",
-    "theme_color": "#141238",
+    "background_color": "#f6e6f6",
+    "theme_color": "#f6e6f6",
     "icons": [
         {
             "src": "img/app-192.png",

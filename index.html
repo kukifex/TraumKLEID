@@ -8,8 +8,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="TraumKLEID">
-    <meta name="theme-color" content="#141238">
-    <meta name="description" content="Kleider wie aus dem Märchen: gestalten, anziehen, über den Laufsteg schicken.">
+    <meta name="theme-color" content="#f6e6f6">
+    <meta name="description" content="Kleider wie aus dem Märchen: gestalten, stylen, auf dem Laufsteg gewinnen und fotografieren.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
@@ -24,7 +24,8 @@
             <h1>Traum<span>KLEID</span></h1>
             <p>Entwirf Kleider wie aus dem Märchen</p>
             <nav>
-                <button type="button" class="pille gold" id="t-kleid">Kleider gestalten</button>
+                <button type="button" class="pille gold" id="t-themen">Stylingshow</button>
+                <button type="button" class="pille glas" id="t-kleid">Kleider gestalten</button>
                 <button type="button" class="pille glas" id="t-schau">Modenschau</button>
                 <button type="button" class="pille glas" id="t-galerie">Galerie</button>
                 <button type="button" class="pille faden" id="t-weiter" hidden>Weiter gestalten</button>
@@ -50,6 +51,12 @@
         <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Modenschau</h2></div>
         <div id="schauen"></div>
     </section>
+    <section id="themen" class="seite rolle" hidden>
+        <div class="himmel" aria-hidden="true"></div>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Stylingshow</h2><span class="luecke"></span><span id="sternzahl"></span></div>
+        <div id="themenkopf"></div>
+        <div id="themenwand"></div>
+    </section>
     <div id="schwarz" class="weg" hidden></div>
     <div id="karte" role="status" hidden></div>
     <button type="button" class="rund" id="lauf-zu" aria-label="Modenschau beenden" hidden></button><button type="button" class="rund" id="lauf-weiter" aria-label="Nächstes Kleid" hidden></button>
@@ -69,6 +76,13 @@
         <div id="kleiderwand"></div>
     </section>
     <button type="button" id="auftritt" class="blende" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></svg>Auftritt</button>
+    <div id="aufgabe" class="blende" hidden></div>
+    <section id="jury" class="weg" hidden></section>
+    <section id="studio" class="weg" hidden>
+        <div class="kopf"><button type="button" class="rund" id="studio-zu" aria-label="Schließen"></button><h2>Fotostudio</h2></div>
+        <div id="abzug"><canvas></canvas></div>
+        <div id="studiowahl"></div>
+    </section>
     <p id="hauch" class="blende weg" role="status"></p>
 
     <div id="laden" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46"/><circle id="lauf" cx="60" cy="60" r="46" pathLength="100"/><path d="M60 30l6.5 22.5L89 59l-22.5 6.5L60 88l-6.5-22.5L31 59l22.5-6.5z"/></svg><p id="ladetext">Die Stoffe werden ausgebreitet …</p></div>
