@@ -44,3 +44,17 @@ For these and/or other purposes and motivations, and without any expectation of 
     c. Affirmer disclaims responsibility for clearing rights of other persons that may apply to the Work or any use thereof, including without limitation any person's Copyright and Related Rights in the Work. Further, Affirmer disclaims responsibility for obtaining any necessary consents, permissions or other rights required for any use of the Work.
 
     d. Affirmer understands and acknowledges that Creative Commons is not a party to this document and has no duty or obligation with respect to this CC0 or use of the Work.
+
+
+---
+
+# Kopf: `kopf.bin` und `kopf/*.webp`
+
+Gesichtsform, Gesichtsausdrücke, die meisten Haarsträhnen und die Bilder in `kopf/` stammen aus Beispielmodellen von **VRoid Studio** (pixiv):
+Sendagaya Shino, Sendagaya Shibu, Vita, Victoria Rubin, Vivi, HairSample_Female, HairSample_Male.
+
+- Lizenz: **CC0 1.0** (gemeinfrei). In jeder verwendeten Datei steht `"licenseName": "CC0"`; das Bauwerkzeug bricht ab, wenn das fehlt.
+- Zu Sendagaya Shino und Shibu steht dasselbe auf den Hilfeseiten von pixiv: https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino
+- Geladen aus https://github.com/madjin/vrm-samples (Ordner `vroid/beta`), 26.12.2026.
+- Text der Lizenz: https://creativecommons.org/publicdomain/zero/1.0/
+- Verändert: nur Daten übernommen, fünf Gesichter zu eigenen gemischt, Augen, Schminke, Farben, Licht, Flechten, Knoten und Schmuck sind neu. Keine der Figuren selbst kommt vor.

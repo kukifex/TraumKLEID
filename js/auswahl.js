@@ -10,7 +10,7 @@ export const verteile = c => ({ mieder: { f1: c[0], f2: c[1], mf: c[5] }, rock: 
 
 /** names of the hairstyles; their ingredients are in kopf.js (SCHOPF) */
 export const FRISUREN = { '': null, offen: 'Offen, sanft', wellen: 'Lange Wellen', hime: 'Prinzessinnenschnitt', kranz: 'Flechtkranz', halb: 'Halb hoch', pony: 'Offen mit Pony', schwanz: 'Pferdeschwanz', twin: 'Hohe Zöpfe', doppel: 'Zwei Knoten', knoten: 'Hoher Knoten', tief: 'Tiefer Knoten', zopf: 'Seitenzopf', zoepfe: 'Zwei Flechtzöpfe', locken: 'Lockenkaskade', bob: 'Glatter Bob', turm: 'Hoher Turm', traum: 'Traumlocken', engel: 'Engelshaar', fee: 'Feenkranz mit Zopf', twinlocken: 'Lockenzöpfe', kaiser: 'Dreifacher Knoten', kurz: 'Kurz und frech', gala: 'Galawelle', mieze: 'Kätzchenknoten' };
-export const AUSDRUCK = { sanft: 'Sanft', froh: 'Fröhlich', traum: 'Verträumt', zwinker: 'Zwinkern' };
+export const AUSDRUCK = { sanft: 'Sanft', froh: 'Fröhlich', traum: 'Verträumt', zwinker: 'Zwinkern', lachen: 'Lachend', keck: 'Keck', stolz: 'Stolz', staunen: 'Staunend' };
 export const HAUTTOENE = ['#fde8e0', '#f8dccf', '#f4d2bc', '#e8bd9e', '#d3a07c', '#b98563', '#96634a', '#7c4d3a', '#5c382c'];
 export const KANTEN = { gold: 'Goldkante', perlen: 'Perlen', spitze: 'Spitze', ruesche: 'Rüschen', bluete: 'Blüten', blatt: 'Blätter', pelz: 'Pelz', keine: 'ohne' };
 export const HAUTSCHMUCK = { '': 'ohne', perlen: 'Perlen', sterne: 'Sterne', blatt: 'Blättchen', kohl: 'Kajal', herzen: 'Herzchen', traene: 'Kristalltränen', blume: 'Stirnblume', maske: 'Ballmaske', maske2: 'Schmetterlingsmaske', maske3: 'Katzenmaske' };

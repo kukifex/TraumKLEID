@@ -1,7 +1,7 @@
 /* atelier.js - stage, figure, dress and movement in one place. */
 import * as THREE from '../lib/three.module.js';
 import { ladeFigur, ladeGrund } from './koerper.js';
-import { Kopf, SCHOPF, EIGEN, HALS, dunkelHaar } from './kopf.js';
+import { Kopf, SCHOPF, EIGEN, HALS, dunkelHaar, ladeKopf } from './kopf.js';
 import { machStoff, machTuell, schattenStoff, STOFFE } from './stoff.js';
 import { lagen, baueLage, kanten, schritte, Sammler } from './kleid.js';
 import { Flaeche } from './haar.js';
@@ -25,7 +25,7 @@ const DUENN = { tuell: .10, organza: .17, chiffon: .30 };                       
 export async function machAtelier(o) {
     const q = o.frage || new URLSearchParams(''), feld = o.feld;
     const r = new THREE.WebGLRenderer({ canvas: feld, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.festhalten }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
-    const szene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(26, 1, .1, 80), bild = new Bild(r, { probe: 4 }); await ladeGrund(); o.schritt && o.schritt(.2);
+    const szene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(26, 1, .1, 80), bild = new Bild(r, { probe: 4 }); await ladeGrund(); await ladeKopf(); o.schritt && o.schritt(.2);
     const gemein = { uZeit: { value: 0 }, uDreh: { value: new THREE.Vector2(1, 0) }, tRausch: { value: rauschen() }, tStick: { value: borte('monde') }, tSpitze: { value: spitze() }, uPunkt: { value: 1 }, uGr: { value: new THREE.Vector2(1, 1) }, uFaden: { value: new THREE.Color('#ffdb9a') }, uTon: { value: new THREE.Color('#ffffff') }, uUmriss: { value: 0 } };
     const raum0 = lichtraum(r); szene.environment = raum0; szene.environmentIntensity = .62;
     const licht = new THREE.DirectionalLight('#fff0e2', 2.25); licht.target.position.set(0, .85, 0); licht.castShadow = true; licht.shadow.mapSize.set(2048, 2048); Object.assign(licht.shadow.camera, { left: -1.75, right: 1.75, top: 1.6, bottom: -1.5, near: .5, far: 9 }); licht.shadow.normalBias = .010; licht.shadow.bias = -.0010; licht.shadow.radius = 2.2; szene.add(licht, licht.target);
@@ -50,7 +50,7 @@ export async function machAtelier(o) {
     const haeng = (g, m, liste, n, schatten = true, starr = null) => { const x = F.netz(g, m, starr); x.name = n; x.castShadow = schatten; x.receiveShadow = true; figur.add(x); liste.push(x); return x; };
     async function zeigeFigur(neu) {
         name = neu; P = PRINZESSINNEN[name]; const f = await ladeFigur(P.figur || name); weg(teile); weg(kopfteile); haarNetz = null; if (F) { figur.remove(F.knochen[0]); F.skelett.dispose(); weg(F.eigen); } F = f; F.eigen = []; figur.rotation.y = 0; figur.updateMatrixWorld(true); figur.add(F.knochen[0]); F.knochen[0].updateMatrixWorld(true);
-        F.haut.setAttribute('frei', new THREE.BufferAttribute(new Float32Array(F.haut.attributes.position.count).fill(1), 1)); haeng(F.haut, haut, F.eigen, 'haut'); kopf.auf(F); if (P.ohren === 'spitz') { kopf.elfe(); }
+        F.haut.setAttribute('frei', new THREE.BufferAttribute(new Float32Array(F.haut.attributes.position.count).fill(1), 1)); haeng(F.haut, haut, F.eigen, 'haut'); kopf.auf(F, P.gestalt); if (P.ohren === 'spitz') { kopf.elfe(); }
         { const P0 = F.huelle.attributes.position, K0 = F.huelle.attributes.kan, hub = (a, b) => { let s = 0, n = 0; for (let i = 0; i < P0.count; i++) { const y = K0.getY(i); if (y > a && y < b && K0.getW(i) < -.5) { s += P0.getY(i) - y; n++; } } return n ? s / n : 0; }; F.hubT = hub(1.07, 1.12); F.hubB = hub(1.33, 1.38); }          // how much higher or lower her waist and chest are than on the canonical figure
         F.leib = leibHuelle(F.huelle.attributes.position.array, i => F.huelle.attributes.kan.getW(i) > -.05); { const p = F.haut.attributes, b = []; for (let i = 0; i < p.position.count; i++) { if (p.kan.getY(i) < .66 && p.kan.getW(i) < -.5) { b.push(p.position.getX(i), p.position.getY(i), p.position.getZ(i)); } } const u = leibHuelle(b), n = F.leib.length / 72; for (let i = 0; i < Math.floor(.60 / 1.44 * 71); i++) { F.leib.set(u.subarray(i * n, i * n + n), i * n); } }
     }
