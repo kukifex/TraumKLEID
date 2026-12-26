@@ -1,6 +1,6 @@
 # TraumKLEID
 
-Kleider entwerfen und stylen im Browser: 35 Figuren aus Märchen, Geschichte und Fantasie, 180 fertige Kleider, eine Schneiderei für eigene Schnitte, 34 Stoffe, Frisuren, Make-up, Kronen, Flügel und Zauber. In der Stylingshow gibt es 24 Themen mit Jury und Podest, im Fotostudio Stimmungen und Rahmen.
+Kleider entwerfen und stylen im Browser: 75 Figuren aus Märchen, Geschichte, Sagen und Fantasie, 358 fertige Kleider, eine Schneiderei für eigene Schnitte, 42 Stoffe, 62 Muster, Frisuren, Make-up, Kronen, Flügel und Zauber. In der Stylingshow gibt es 40 Themen mit Jury und Podest, im Fotostudio Stimmungen und Rahmen.
 
 - Alles ist von Anfang an frei: nichts zu kaufen, nichts freizuschalten.
 - Läuft ganz auf dem Gerät, auch ohne Internet. Keine Werbung, kein Konto, keine Daten verlassen das Gerät.
