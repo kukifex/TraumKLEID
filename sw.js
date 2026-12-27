@@ -1,8 +1,8 @@
 /* TraumKLEID - sw.js: offline. Program files are stored at installation, a new version replaces them. Pictures, models and libraries (GROSS)
    have a checksum: they come after the start and stay until exactly that file changes.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '5.0.0';
-var STAND = '98fd99f564';
+var VERSION = '5.1.0';
+var STAND = '9829d85d2e';
 var KERN = 'traumkleid-' + VERSION + '-' + STAND;
 var LAGER = 'traumkleid-gross';
 var GROSS = {
@@ -977,6 +977,7 @@ var LISTE = [
     'js/stoff.js',
     'js/studio.js',
     'js/tuch.js',
+    'js/tuchkern.js',
     'js/welt.js',
     'js/weltbild.js',
     'js/welten.js',

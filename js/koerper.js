@@ -14,17 +14,20 @@ export function verfeinere(Q, n) {
     const F = Q.length / 4, E = new Map(), ea = [], eb = [], ef = [], fe = new Uint32Array(Q.length), val = new Uint16Array(n), rand = new Uint8Array(n);
     for (let i = 0; i < F; i++) { for (let k = 0; k < 4; k++) { const a = Q[i * 4 + k], b = Q[i * 4 + (k + 1) % 4], s = a < b ? a * n + b : b * n + a; let e = E.get(s); if (e === undefined) { e = ea.length; E.set(s, e); ea.push(a); eb.push(b); ef.push([]); } ef[e].push(i); fe[i * 4 + k] = e; val[a]++; } }
     const M = ea.length, neu = new Int32Array(n).fill(-1); let N = 0; for (let i = 0; i < n; i++) { if (val[i]) { neu[i] = N++; } }
-    const zeilen = Array.from({ length: N + M + F }, () => new Map()), plus = (z, i, w) => z.set(i, (z.get(i) || 0) + w), rn = Array.from({ length: n }, () => null);
+// every share is written down as it comes (a chain per row) and summed up at the end
+    const ZN = N + M + F, kopf = new Int32Array(ZN).fill(-1), platz = Q.length * 22 + M * 8 + n * 4, naechst = new Int32Array(platz), wer = new Uint32Array(platz), wie = new Float64Array(platz); let zl = 0;
+    const plus = (z, i, w) => { wer[zl] = i; wie[zl] = w; naechst[zl] = kopf[z]; kopf[z] = zl++; }, rn = Array.from({ length: n }, () => null);
     for (let e = 0; e < M; e++) { if (ef[e].length < 2) { rand[ea[e]] = rand[eb[e]] = 1; (rn[ea[e]] = rn[ea[e]] || []).push(eb[e]); (rn[eb[e]] = rn[eb[e]] || []).push(ea[e]); } }
     const en = new Uint16Array(n); for (let e = 0; e < M; e++) { en[ea[e]]++; en[eb[e]]++; }
-    for (let i = 0; i < n; i++) { if (!val[i]) { continue; } const z = zeilen[neu[i]]; if (rand[i]) { const r = rn[i]; if (r.length === 2) { plus(z, i, .75); plus(z, r[0], .125); plus(z, r[1], .125); } else { plus(z, i, 1); } } else { plus(z, i, (val[i] - 3) / val[i]); } }
-    for (let i = 0; i < F; i++) { const z = zeilen[N + M + i]; for (let k = 0; k < 4; k++) { plus(z, Q[i * 4 + k], .25); } for (let k = 0; k < 4; k++) { const v = Q[i * 4 + k]; if (!rand[v]) { const y = zeilen[neu[v]], w = .25 / (val[v] * val[v]); for (let l = 0; l < 4; l++) { plus(y, Q[i * 4 + l], w); } } } }
-    for (let e = 0; e < M; e++) { const z = zeilen[N + e]; if (ef[e].length < 2) { plus(z, ea[e], .5); plus(z, eb[e], .5); } else { const w = 1 / (2 + ef[e].length); plus(z, ea[e], w); plus(z, eb[e], w); for (const f of ef[e]) { for (let k = 0; k < 4; k++) { plus(z, Q[f * 4 + k], w * .25); } } }
-        for (const v of [ea[e], eb[e]]) { if (!rand[v]) { const y = zeilen[neu[v]], w = 1 / (en[v] * val[v]); plus(y, ea[e], w); plus(y, eb[e], w); } } }
-    const ab = new Uint32Array(zeilen.length + 1), I = [], W = []; zeilen.forEach((z, i) => { for (const [k, w] of z) { I.push(k); W.push(w); } ab[i + 1] = I.length; });
-    const ix = new Uint32Array(F * 24), idx = Uint32Array.from(I), gew = Float32Array.from(W); let o = 0;
+    for (let i = 0; i < n; i++) { if (!val[i]) { continue; } const z = neu[i]; if (rand[i]) { const r = rn[i]; if (r.length === 2) { plus(z, i, .75); plus(z, r[0], .125); plus(z, r[1], .125); } else { plus(z, i, 1); } } else { plus(z, i, (val[i] - 3) / val[i]); } }
+    for (let i = 0; i < F; i++) { const z = N + M + i; for (let k = 0; k < 4; k++) { plus(z, Q[i * 4 + k], .25); } for (let k = 0; k < 4; k++) { const v = Q[i * 4 + k]; if (!rand[v]) { const y = neu[v], w = .25 / (val[v] * val[v]); for (let l = 0; l < 4; l++) { plus(y, Q[i * 4 + l], w); } } } }
+    for (let e = 0; e < M; e++) { const z = N + e; if (ef[e].length < 2) { plus(z, ea[e], .5); plus(z, eb[e], .5); } else { const w = 1 / (2 + ef[e].length); plus(z, ea[e], w); plus(z, eb[e], w); for (const f of ef[e]) { for (let k = 0; k < 4; k++) { plus(z, Q[f * 4 + k], w * .25); } } }
+        for (const v of [ea[e], eb[e]]) { if (!rand[v]) { const y = neu[v], w = 1 / (en[v] * val[v]); plus(y, ea[e], w); plus(y, eb[e], w); } } }
+    const ab = new Uint32Array(ZN + 1), idxA = new Uint32Array(zl), gewA = new Float32Array(zl), stelle = new Int32Array(n).fill(-1); let ne = 0;
+    for (let z = 0; z < ZN; z++) { const o0 = ne; for (let k = kopf[z]; k >= 0; k = naechst[k]) { const i = wer[k]; if (stelle[i] >= o0) { gewA[stelle[i]] += wie[k]; } else { stelle[i] = ne; idxA[ne] = i; gewA[ne++] = wie[k]; } } ab[z + 1] = ne; }
+    const ix = new Uint32Array(F * 24), idx = idxA.slice(0, ne), gew = gewA.slice(0, ne); let o = 0;
     for (let i = 0; i < F; i++) { for (let k = 0; k < 4; k++) { const a = neu[Q[i * 4 + k]], b = N + fe[i * 4 + k], c = N + M + i, d = N + fe[i * 4 + (k + 3) % 4]; ix[o++] = a; ix[o++] = b; ix[o++] = c; ix[o++] = a; ix[o++] = c; ix[o++] = d; } }
-    const m = zeilen.length; return { n: m, index: ix, werte(v, g) { const r = new Float32Array(m * g); for (let i = 0; i < m; i++) { for (let k = ab[i]; k < ab[i + 1]; k++) { const q = idx[k] * g, w = gew[k]; for (let x = 0; x < g; x++) { r[i * g + x] += v[q + x] * w; } } } return r; } };
+    const m = ZN; return { n: m, index: ix, werte(v, g) { const r = new Float32Array(m * g); for (let i = 0; i < m; i++) { for (let k = ab[i]; k < ab[i + 1]; k++) { const q = idx[k] * g, w = gew[k]; for (let x = 0; x < g; x++) { r[i * g + x] += v[q + x] * w; } } } return r; } };
 }
 
 export function normalen(p, ix) {
@@ -37,7 +40,7 @@ export async function ladeGrund(pfad = 'modelle/') {
     if (G) { return G; } G = await lies(pfad + 'grund.bin'); const n = G.n; G.K = auf(G.kan, G.lo, G.sp); G.armW = Float32Array.from(G.arm, x => x / 8192);
     const W = G.W = new Float32Array(n * 13); for (let i = 0; i < n; i++) { for (let k = 0; k < 4; k++) { W[i * 13 + G.wi[i * 4 + k]] += G.ww[i * 4 + k] / 255; } }
     const D = k => { const d = new Float32Array(n * 3); G[k + 'I'].forEach((i, j) => { for (let x = 0; x < 3; x++) { d[i * 3 + x] = G[k + 'D'][j * 3 + x] * 1e-6; } }); return d; }; G.lid = D('lid'); G.lach = D('laecheln');
-    for (const t of ['haut', 'huelle']) { const S = verfeinere(G[t], n), w = S.werte(W, 13), si = new Uint16Array(S.n * 4), sw = new Float32Array(S.n * 4); for (let i = 0; i < S.n; i++) { const o = [...w.subarray(i * 13, i * 13 + 13)].map((x, k) => [x, k]).sort((a, b) => b[0] - a[0]).slice(0, 4), s = o.reduce((a, b) => a + b[0], 0) || 1; o.forEach((x, k) => { si[i * 4 + k] = x[1]; sw[i * 4 + k] = x[0] / s; }); }
+    for (const t of ['haut', 'huelle']) { const S = verfeinere(G[t], n), w = S.werte(W, 13), si = new Uint16Array(S.n * 4), sw = new Float32Array(S.n * 4); for (let i = 0; i < S.n; i++) { const o = i * 13; let s = 0; for (let k = 0; k < 4; k++) { let b = 0, bw = -1; for (let q = 0; q < 13; q++) { if (w[o + q] > bw) { bw = w[o + q]; b = q; } } si[i * 4 + k] = b; sw[i * 4 + k] = bw; s += bw; w[o + b] = -2; } s = s || 1; for (let k = 0; k < 4; k++) { sw[i * 4 + k] /= s; } }          // the four strongest bones
         G[t + 'S'] = { S, si, sw, kan: S.werte(G.K, 3), arm: S.werte(G.armW, 1) }; }
     return G;
 }

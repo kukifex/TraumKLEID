@@ -12,19 +12,20 @@ export class Bild {
             vec3 kurve(vec3 x) { x *= .92; float l = max(x.r, max(x.g, x.b)); vec3 a = clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); float m = clamp((l * (2.51 * l + .03)) / (l * (2.43 * l + .59) + .14), 0., 1.); vec3 hue = x / max(l, 1e-4) * m; hue = mix(hue, vec3(m), smoothstep(1.2, 9., l) * .8); return mix(a, hue, .62); }
             void main() { vec3 c = texture2D(t, vU).rgb + texture2D(b, vU).rgb * leucht; vec2 q = vU - .5; c *= 1. - .55 * smoothstep(.25, .95, length(q * vec2(1., .92)) * 1.15); c = kurve(c); c = mix(c, c * c * (3. - 2. * c), .34); float l = dot(c, vec3(.3, .55, .15)); c = mix(vec3(l), c, 1.16); c += vec3(.012, .006, .030) * (1. - l);
                 c = mix(12.92 * c, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); float n = fract(sin(dot(gl_FragCoord.xy + zeit, vec2(12.9898, 78.233))) * 43758.5453); c += (n - .5) * .012; gl_FragColor = vec4(c * blende, 1.); }`, { t: { value: null }, b: { value: null }, leucht: { value: .30 }, zeit: { value: 0 }, blende: { value: 1 }, gr: { value: new THREE.Vector2() } });
-        this.probe = o.probe === undefined ? 4 : o.probe; this.b = this.h = 0;
+        this.stoffe = [this.ab, this.auf, this.ende]; this.probe = o.probe === undefined ? 4 : o.probe; this.b = this.h = 0;
     }
     groesse(b, h) {
         if (b === this.b && h === this.h) { return; } this.b = b; this.h = h; this.frei();
         this.ziel = new THREE.WebGLRenderTarget(b, h, { type: THREE.HalfFloatType, samples: this.probe }); this.st = []; let x = b, y = h;
         for (let i = 0; i < 5; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); const n = () => new THREE.WebGLRenderTarget(x, y, { type: THREE.HalfFloatType, depthBuffer: false }); this.st.push([n(), n()]); }
     }
+    setzeProbe(p) { if (p === this.probe) { return; } this.probe = p; if (this.ziel) { this.ziel.dispose(); this.ziel = new THREE.WebGLRenderTarget(this.b, this.h, { type: THREE.HalfFloatType, samples: p }); } }
     frei() { if (this.ziel) { this.ziel.dispose(); this.st.forEach(s => s.forEach(z => z.dispose())); } }
     lauf(m, z) { this.q.material = m; this.r.setRenderTarget(z); this.r.render(this.s, this.k); }
-    zeichne(szene, kamera, zeit, nach = null) {
+    zeichne(szene, kamera, zeit, nach = null, glut = 1) {
         const r = this.r; r.setRenderTarget(this.ziel); r.clear(); r.render(szene, kamera); let v = this.ziel.texture; const a = this.ab.uniforms, u = this.auf.uniforms;
-        for (let i = 0; i < 5; i++) { a.t.value = v; a.p.value.set(1 / (this.b >> i), 1 / (this.h >> i)); a.ersterSchritt.value = i ? 0 : 1; this.lauf(this.ab, this.st[i][0]); v = this.st[i][0].texture; }
-        for (let i = 3; i >= 0; i--) { u.t.value = v; u.b.value = this.st[i][0].texture; u.p.value.set(1 / this.st[i + 1][0].width, 1 / this.st[i + 1][0].height); u.g.value = .85; this.lauf(this.auf, this.st[i][1]); v = this.st[i][1].texture; }
-        const e = this.ende.uniforms; e.t.value = this.ziel.texture; e.b.value = v; e.zeit.value = zeit % 7; this.lauf(this.ende, nach);
+        if (glut) { for (let i = 0; i < 5; i++) { a.t.value = v; a.p.value.set(1 / (this.b >> i), 1 / (this.h >> i)); a.ersterSchritt.value = i ? 0 : 1; this.lauf(this.ab, this.st[i][0]); v = this.st[i][0].texture; }
+        for (let i = 3; i >= 0; i--) { u.t.value = v; u.b.value = this.st[i][0].texture; u.p.value.set(1 / this.st[i + 1][0].width, 1 / this.st[i + 1][0].height); u.g.value = .85; this.lauf(this.auf, this.st[i][1]); v = this.st[i][1].texture; } }
+        const e = this.ende.uniforms; e.t.value = this.ziel.texture; e.b.value = v; e.leucht.value = glut ? .30 : 0; e.zeit.value = zeit % 7; this.lauf(this.ende, nach);
     }
 }
