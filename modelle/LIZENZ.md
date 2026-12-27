@@ -58,3 +58,8 @@ Sendagaya Shino, Sendagaya Shibu, Vita, Victoria Rubin, Vivi, HairSample_Female,
 - Geladen aus https://github.com/madjin/vrm-samples (Ordner `vroid/beta`), 26.12.2026.
 - Text der Lizenz: https://creativecommons.org/publicdomain/zero/1.0/
 - Verändert: nur Daten übernommen, fünf Gesichter zu eigenen gemischt, Augen, Schminke, Farben, Licht, Flechten, Knoten und Schmuck sind neu. Keine der Figuren selbst kommt vor.
+
+
+# Begleiter: `tiere/*.bin`
+
+Eigene Formen, mit dem Werkzeug des Projekts aus Formeln gerechnet. Keine fremden Modelle.

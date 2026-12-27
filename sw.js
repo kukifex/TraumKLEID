@@ -1,8 +1,8 @@
 /* TraumKLEID - sw.js: offline. Program files are stored at installation, a new version replaces them. Pictures, models and libraries (GROSS)
    have a checksum: they come after the start and stay until exactly that file changes.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '5.1.0';
-var STAND = '9829d85d2e';
+var VERSION = '6.0.0';
+var STAND = '079036c75a';
 var KERN = 'traumkleid-' + VERSION + '-' + STAND;
 var LAGER = 'traumkleid-gross';
 var GROSS = {
@@ -811,6 +811,17 @@ var GROSS = {
     'img/wahl/thema-vampir.webp': '4501bf5b',
     'img/wahl/thema-wikinger.webp': '5d55de0a',
     'img/wahl/thema-zucker.webp': 'c6739b2b',
+    'img/wahl/tier-drache.webp': 'e3f56048',
+    'img/wahl/tier-einhorn.webp': '3a14d670',
+    'img/wahl/tier-eule.webp': '8c363c11',
+    'img/wahl/tier-fuchs.webp': '0b8659db',
+    'img/wahl/tier-hase.webp': 'f3aecb52',
+    'img/wahl/tier-katze.webp': '71a00622',
+    'img/wahl/tier-lamm.webp': '3fa8452d',
+    'img/wahl/tier-phoenix.webp': '58c91597',
+    'img/wahl/tier-reh.webp': '6d3b0434',
+    'img/wahl/tier-seedrache.webp': 'ae1e8734',
+    'img/wahl/tier-sternfuchs.webp': 'a5a6dfab',
     'img/wahl/volant-drei.webp': '14bc7432',
     'img/wahl/volant-fuenf.webp': 'c841c224',
     'img/wahl/volant-keine.webp': 'd8b0eedf',
@@ -946,8 +957,19 @@ var GROSS = {
     'modelle/kopf/strang.webp': '0debe8f5',
     'modelle/kopf/weiss.webp': 'e99fd64e',
     'modelle/kopf/wimper.webp': 'f5840209',
-    'modelle/LIZENZ.md': '1f2f2308',
-    'modelle/stein.webp': '736d1042'
+    'modelle/LIZENZ.md': '418486d0',
+    'modelle/stein.webp': '736d1042',
+    'modelle/tiere/drache.bin': '8b4c07ae',
+    'modelle/tiere/einhorn.bin': 'b8981c68',
+    'modelle/tiere/eule.bin': '121a58cd',
+    'modelle/tiere/fuchs.bin': '2fcd8ea1',
+    'modelle/tiere/hase.bin': 'b324ec5b',
+    'modelle/tiere/katze.bin': 'f692ee2e',
+    'modelle/tiere/lamm.bin': 'c566e534',
+    'modelle/tiere/phoenix.bin': '9fafdce6',
+    'modelle/tiere/reh.bin': '72cb8d23',
+    'modelle/tiere/seedrache.bin': 'f4a3db58',
+    'modelle/tiere/sternfuchs.bin': '8165b40d'
     /* GROSS-ENDE */
 };
 var LISTE = [
@@ -965,10 +987,12 @@ var LISTE = [
     'js/kleid.js',
     'js/koerper.js',
     'js/kopf.js',
+    'js/modi.js',
     'js/muster.js',
     'js/nutzung-app.js',
     'js/nutzung.js',
     'js/prinzessinnen.js',
+    'js/schatz.js',
     'js/schmuck.js',
     'js/schnitte.js',
     'js/speicher.js',
@@ -976,11 +1000,14 @@ var LISTE = [
     'js/stil.js',
     'js/stoff.js',
     'js/studio.js',
+    'js/tier.js',
     'js/tuch.js',
     'js/tuchkern.js',
+    'js/wege.js',
     'js/welt.js',
     'js/weltbild.js',
     'js/welten.js',
+    'js/wunsch.js',
     'js/zier.js',
     'kukifex.json',
     'manifest.webmanifest'
